@@ -64,6 +64,8 @@ public sealed partial class MuseumGame : MonoBehaviour
         inspectLight.enabled = false;
         glow = new MaterialPropertyBlock();
         BuildUI();
+        var lighting = FindAnyObjectByType<MuseumLightingModes>();
+        if (lighting) lighting.Changed += night => Notice(night ? "Suasana malam" : "Suasana sore", 2f);
         SetupAudioAndEffects();
         avatar = FindAnyObjectByType<MuseumAvatar>();
         if (avatar) avatar.Initialize(player, yaw);
