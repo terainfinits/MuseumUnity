@@ -41,6 +41,11 @@ public sealed partial class MuseumGame : MonoBehaviour
     Vector2? pressStart;
     Vector2 pointer;
     readonly List<Action> dialogActions = new();
+    MuseumAvatar avatar;
+    bool thirdPerson = true;
+    float currentCamDistance = 2.9f;
+    const float ThirdPersonDistance = 2.9f;
+    const float ThirdPersonMinDistance = 0.55f;
 
     void Start()
     {
@@ -60,6 +65,12 @@ public sealed partial class MuseumGame : MonoBehaviour
         glow = new MaterialPropertyBlock();
         BuildUI();
         SetupAudioAndEffects();
+        avatar = FindAnyObjectByType<MuseumAvatar>();
+        if (avatar) avatar.Initialize(player, yaw);
+        else avatar = MuseumAvatar.Create(world, player, yaw);
+        if (!GameObject.Find("Museum Visitors"))
+            MuseumVisitorNPC.CreateVisitorsGroup(world);
+        ApplyWalkCamera(0);
         UpdateLights(lampPool, data, player);
         started = Time.realtimeSinceStartup;
         Notice("Quest: Beli tiket di loket", 5);
@@ -94,13 +105,20 @@ public sealed partial class MuseumGame : MonoBehaviour
         var grounded = player.y <= 1.60001f;
         var before = player;
         var lastVertical = velocity;
+        bool running = false;
         if (keyboard != null)
         {
+            if (keyboard.vKey.wasPressedThisFrame)
+            {
+                thirdPerson = !thirdPerson;
+                Notice(thirdPerson ? "Kamera: Orang Ketiga (V)" : "Kamera: Orang Pertama (V)", 2);
+            }
             float side = Axis(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed,
                               keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed);
             float forward = Axis(keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed,
                                  keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed);
-            float speed = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed ? 5.4f : 3;
+            running = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            float speed = running ? 5.4f : 3;
             var input = Vector2.ClampMagnitude(new Vector2(side,forward), 1);
             var step = Quaternion.Euler(0,yaw,0) * new Vector3(input.x,0,input.y) * (dt * speed);
             MoveHorizontal(step);
@@ -112,6 +130,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         player.x = Mathf.Clamp(player.x,data.yard.minX+.5f,data.yard.maxX-.5f);
         player.z = Mathf.Clamp(player.z,-data.yard.maxZ+.5f,-data.yard.minZ-.5f);
         Footstep(before, grounded, lastVertical, dt);
+        avatar?.UpdatePose(player, player - before, player.y <= 1.60001f, running, yaw, dt);
 
         if (mouse != null)
         {
@@ -123,7 +142,7 @@ public sealed partial class MuseumGame : MonoBehaviour
                 pitch = Mathf.Clamp(pitch - delta.y,-60,60);
             }
         }
-        transform.SetPositionAndRotation(player, Quaternion.Euler(pitch,yaw,0));
+        ApplyWalkCamera(dt);
         var target = mouse != null && !OverUI() ? MouseTarget() : null;
         SetHover(target);
         bool nearTicket = Near(MuseumData.Position(data.talk), 1.8f);
@@ -163,8 +182,47 @@ public sealed partial class MuseumGame : MonoBehaviour
     MuseumTarget MouseTarget()
     {
         var ray = eyes.ScreenPointToRay(pointer);
-        return Physics.Raycast(ray,out var hit,3.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)
-            ? hit.collider.GetComponent<MuseumTarget>() : null;
+        float maxRange = thirdPerson ? 3.5f + currentCamDistance : 3.5f;
+        if (!Physics.Raycast(ray, out var hit, maxRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+            return null;
+        var target = hit.collider.GetComponent<MuseumTarget>();
+        if (!target) return null;
+        return Vector3.Distance(player, hit.point) <= 3.8f ? target : null;
+    }
+
+    void ApplyWalkCamera(float dt)
+    {
+        var camRot = Quaternion.Euler(pitch, yaw, 0);
+        if (!thirdPerson)
+        {
+            currentCamDistance = 0f;
+            transform.SetPositionAndRotation(player, camRot);
+            avatar?.SetVisible(false);
+            return;
+        }
+
+        var pivot = player + camRot * new Vector3(0.32f, 0.14f, 0f);
+        var backDir = camRot * Vector3.back;
+        float targetDist = ThirdPersonDistance;
+
+        if (Physics.SphereCast(pivot, 0.22f, backDir, out var hit, ThirdPersonDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            targetDist = Mathf.Min(targetDist, Mathf.Max(ThirdPersonMinDistance, hit.distance - 0.15f));
+
+        for (float d = 0.4f; d <= targetDist; d += 0.15f)
+        {
+            var sample = pivot + backDir * d;
+            if (Blocked(sample))
+            {
+                targetDist = Mathf.Max(ThirdPersonMinDistance, d - 0.2f);
+                break;
+            }
+        }
+
+        currentCamDistance = dt > 0f ? Mathf.Lerp(currentCamDistance, targetDist, Mathf.Min(1f, dt * 14f)) : targetDist;
+        var camPos = pivot + backDir * currentCamDistance;
+        if (camPos.y < 0.45f) camPos.y = 0.45f;
+        transform.SetPositionAndRotation(camPos, camRot);
+        avatar?.SetVisible(currentCamDistance > 0.6f);
     }
 
     void SetHover(MuseumTarget target)
@@ -308,6 +366,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         inspectLight.intensity = 4.6f;
         inspectLight.enabled = true;
         ShowMode(Mode.EnterInspect);
+        avatar?.SetVisible(false);
         if (item.kuis && !scores.ContainsKey(item.id)) ShowQuiz();
         else ShowInspection();
         if (item.sekunder && paintings.Add(item.id))
@@ -345,6 +404,7 @@ public sealed partial class MuseumGame : MonoBehaviour
                     inspectLight.enabled = false;
                     item = null;
                     mode = Mode.Walk;
+                    avatar?.SetVisible(thirdPerson);
                 }
             }
             return;

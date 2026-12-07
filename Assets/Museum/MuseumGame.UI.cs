@@ -15,7 +15,7 @@ public sealed partial class MuseumGame
     static readonly string[] Guide =
     {
         "Selamat sore, selamat datang di Museum Interaktif 3D! Saya Bima, petugas loket hari ini. Sebelum masuk, saya jelaskan sebentar, ya.",
-        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat. Tahan klik kiri lalu geser mouse untuk melihat sekeliling.",
+        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat, V mengganti kamera. Tahan klik kiri lalu geser mouse untuk melihat sekeliling.",
         "Ada delapan ruang yang bisa ditemukan, mulai dari kain tradisional, alat musik, sampai senjata pusaka. Ruang Pusaka ada di bagian paling dalam, di balik Aula.",
         "Koleksi yang bisa diperiksa akan bercahaya saat kursormu mengarah ke sana. Tekan E atau klik, lalu amati beberapa detik sampai koleksinya tercatat.",
         "Beberapa koleksi punya kuis tebak asal. Tebak daerah asalnya di peta sambil mengamati bendanya. Tidak wajib, tapi skornya lumayan untuk dipamerkan.",
@@ -396,7 +396,7 @@ public sealed partial class MuseumGame
         var status = $"Quest\n{(ticket?"✓":"○")} Beli tiket   {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
             $"Ruang {rooms.Count}/8   Koleksi {inspected.Count}/17   Kuis {scores.Count}/3   Lukisan {paintings.Count}/18\n\n" +
             string.Join("     ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"✓ ":"○ ")+room.info.title)) +
-            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat\nTahan klik kiri  Menoleh   E / Klik  Interaksi\nInspeksi: seret untuk orbit, roda mouse untuk zoom";
+            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat   V  Kamera\nTahan klik kiri  Menoleh   E / Klik  Interaksi\nInspeksi: seret untuk orbit, roda mouse untuk zoom";
         Line(status,65,275,20,Paper);
         Line("Musik · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),369,44,19,Gold);
         Line(data.musicCredit,413,32,14,Paper);

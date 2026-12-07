@@ -48,11 +48,14 @@ public static class MuseumBuilder
         var scene = EditorSceneManager.OpenScene(Museum);
         var oldPrototype = scene.GetRootGameObjects().Where(root => root.name == "Pinisi" || root.name == "Museum World"
             || root.name == "Main Camera" || root.name == "Directional Light" || root.name == "Global Volume"
-            || root.name == "Museum Lighting" || root.name == "Museum Player").ToArray();
+            || root.name == "Museum Lighting" || root.name == "Museum Player"
+            || root.name == "Museum Environment" || root.name == "Museum Visitors").ToArray();
         foreach (var obj in oldPrototype) UnityEngine.Object.DestroyImmediate(obj);
 
         var world = new GameObject("Museum World");
         foreach (var module in Modules) Import(module).transform.SetParent(world.transform, true);
+        MuseumEnvironmentBuilder.BuildEnvironment(scene);
+        MuseumVisitorNPC.CreateVisitorsGroup(null);
         var camera = CreateCamera();
         camera.gameObject.name = "Museum Player";
         camera.transform.position = new Vector3(0, 1.6f, -20);
