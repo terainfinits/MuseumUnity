@@ -83,7 +83,8 @@ public sealed class MuseumCharacterRig : MonoBehaviour
         Part(headPivot, "Neck", PrimitiveType.Cylinder, new Vector3(0, 0.045f, 0), new Vector3(0.11f, 0.055f, 0.11f), skinMat);
         Part(headPivot, "Head", PrimitiveType.Cube, new Vector3(0, 0.21f, 0), new Vector3(0.25f, 0.27f, 0.25f), skinMat);
         // Hair cap + back hair
-        Part(headPivot, "HairTop", PrimitiveType.Cube, new Vector3(0, 0.335f, -0.01f), new Vector3(0.268f, 0.085f, 0.27f), hairMat);
+        // z -0.006 (not -0.01): front face sits 4 mm ahead of the head's front face instead of exactly on it, which z-fought
+        Part(headPivot, "HairTop", PrimitiveType.Cube, new Vector3(0, 0.335f, -0.006f), new Vector3(0.268f, 0.085f, 0.27f), hairMat);
         Part(headPivot, "HairBack", PrimitiveType.Cube, new Vector3(0, 0.23f, -0.115f), new Vector3(0.265f, 0.19f, 0.055f), hairMat);
         // Eyes
         Part(headPivot, "EyeL", PrimitiveType.Cube, new Vector3(-0.055f, 0.22f, 0.126f), new Vector3(0.032f, 0.032f, 0.014f), eyeMat);
