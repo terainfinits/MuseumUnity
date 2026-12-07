@@ -1,0 +1,423 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+
+[RequireComponent(typeof(Camera))]
+public sealed partial class MuseumGame : MonoBehaviour
+{
+    public TextAsset manifest;
+    public Transform world;
+    public Texture2D quizMap, secretImage;
+    public AudioClip[] music, sounds;
+    public Font uiFont;
+
+    enum Mode { Walk, Dialog, Pause, EnterInspect, Inspect, ExitInspect, Complete, Secret }
+    Mode mode;
+    MuseumData data;
+    Camera eyes;
+    Transform lampPool, clerk;
+    Transform[] hinges;
+    Quaternion[] hingeRest;
+    Light inspectLight;
+    readonly HashSet<string> rooms = new();
+    readonly HashSet<string> inspected = new();
+    readonly HashSet<string> paintings = new();
+    readonly Dictionary<string, int> scores = new();
+    readonly Dictionary<string, MuseumData.Exhibit> exhibitById = new();
+    MuseumData.Room currentRoom, candidateRoom;
+    MuseumData.Exhibit item;
+    MuseumTarget hover;
+    Renderer[] highlighted = Array.Empty<Renderer>();
+    MaterialPropertyBlock glow;
+    Vector3 player, savedPosition, transitionStart, focus;
+    Quaternion savedRotation, transitionRotation;
+    float yaw, pitch, velocity, dwell, doorAngle, animation, orbitYaw, orbitPolar, orbitDistance, observed;
+    float finishDelay, secretHint, paintingHint;
+    float started, finished = -1;
+    bool doorOpen, ticket, announced, secretUnlocked, secretSeen, quizOpen, quizAnswered;
+    Vector2? pressStart;
+    Vector2 pointer;
+    readonly List<Action> dialogActions = new();
+
+    void Start()
+    {
+        data = JsonUtility.FromJson<MuseumData>(manifest.text);
+        foreach (var exhibit in data.items) exhibitById.Add(exhibit.id, exhibit);
+        eyes = GetComponent<Camera>();
+        player = transform.position;
+        lampPool = new GameObject("Lampu terdekat").transform;
+        lampPool.SetParent(world);
+        clerk = Find("museum-clerk");
+        hinges = new[] { Find("museum-hinge-0"), Find("museum-hinge-1") };
+        hingeRest = hinges.Select(hinge => hinge ? hinge.localRotation : Quaternion.identity).ToArray();
+        inspectLight = NewLight(world, "Lampu inspeksi");
+        inspectLight.color = new Color32(255,240,221,255);
+        inspectLight.range = 5;
+        inspectLight.enabled = false;
+        glow = new MaterialPropertyBlock();
+        BuildUI();
+        SetupAudioAndEffects();
+        UpdateLights(lampPool, data, player);
+        started = Time.realtimeSinceStartup;
+        Notice("Quest: Beli tiket di loket", 5);
+    }
+
+    Transform Find(string objectName) =>
+        world.GetComponentsInChildren<Transform>(true).FirstOrDefault(child => child.name == objectName);
+
+    void Update()
+    {
+        if (data == null) return;
+        var dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
+        var keyboard = Keyboard.current;
+        var mouse = Mouse.current;
+        if (mouse != null) pointer = mouse.position.ReadValue();
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Escape();
+        else if (mode == Mode.Dialog && keyboard != null &&
+                 (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
+            AdvanceDialog();
+        else if (mode == Mode.Walk) UpdateWalk(dt, keyboard, mouse);
+        else if (mode == Mode.EnterInspect || mode == Mode.Inspect || mode == Mode.ExitInspect) UpdateInspect(dt, mouse);
+
+        if (mode != Mode.EnterInspect && mode != Mode.Inspect && mode != Mode.ExitInspect) UpdateRoom(dt);
+        UpdateWorld(dt);
+        UpdateProgress(dt);
+        UpdateAudio(dt);
+        UpdateOverlay();
+    }
+
+    void UpdateWalk(float dt, Keyboard keyboard, Mouse mouse)
+    {
+        var grounded = player.y <= 1.60001f;
+        var before = player;
+        var lastVertical = velocity;
+        if (keyboard != null)
+        {
+            float side = Axis(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed,
+                              keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed);
+            float forward = Axis(keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed,
+                                 keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed);
+            float speed = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed ? 5.4f : 3;
+            var input = Vector2.ClampMagnitude(new Vector2(side,forward), 1);
+            var step = Quaternion.Euler(0,yaw,0) * new Vector3(input.x,0,input.y) * (dt * speed);
+            MoveHorizontal(step);
+            if (grounded && keyboard.spaceKey.wasPressedThisFrame) velocity = 4.5f;
+        }
+        velocity -= 14 * dt;
+        player.y += velocity * dt;
+        if (player.y < 1.6f) { player.y = 1.6f; velocity = 0; }
+        player.x = Mathf.Clamp(player.x,data.yard.minX+.5f,data.yard.maxX-.5f);
+        player.z = Mathf.Clamp(player.z,-data.yard.maxZ+.5f,-data.yard.minZ-.5f);
+        Footstep(before, grounded, lastVertical, dt);
+
+        if (mouse != null)
+        {
+            if (mouse.leftButton.wasPressedThisFrame && !OverUI()) pressStart = pointer;
+            if (mouse.leftButton.isPressed && pressStart.HasValue)
+            {
+                var delta = mouse.delta.ReadValue() * (.003f * Mathf.Rad2Deg);
+                yaw += delta.x;
+                pitch = Mathf.Clamp(pitch - delta.y,-60,60);
+            }
+        }
+        transform.SetPositionAndRotation(player, Quaternion.Euler(pitch,yaw,0));
+        var target = mouse != null && !OverUI() ? MouseTarget() : null;
+        SetHover(target);
+        bool nearTicket = Near(MuseumData.Position(data.talk), 1.8f);
+        bool nearSecret = secretUnlocked && Near(new Vector3(4.2f,0,10.4f), 1.6f);
+        Prompt(nearTicket ? "E  Bicara dengan petugas loket" :
+            nearSecret ? "E  Periksa prasasti yang bercahaya" :
+            hover ? "E / Klik  " + (exhibitById[hover.id].kuis && !scores.ContainsKey(hover.id) ? "Kuis: tebak asal " : "Periksa ") + exhibitById[hover.id].nama : "");
+        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        {
+            if (nearTicket) Talk();
+            else if (nearSecret) OpenSecret();
+            else if (hover) BeginInspect(hover);
+        }
+        if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
+        {
+            if (mode == Mode.Walk && hover && pressStart.HasValue && Vector2.Distance(pressStart.Value,pointer) < 5)
+                BeginInspect(hover);
+            pressStart = null;
+        }
+    }
+
+    static float Axis(bool plus, bool minus) => (plus ? 1 : 0) - (minus ? 1 : 0);
+    void MoveHorizontal(Vector3 step)
+    {
+        var next = player + new Vector3(step.x,0,0);
+        if (!Blocked(next)) player.x = next.x;
+        next = player + new Vector3(0,0,step.z);
+        if (!Blocked(next)) player.z = next.z;
+    }
+
+    bool Blocked(Vector3 point) => data.colliders.Any(box =>
+        (box.mode == 0 || box.mode == (doorOpen ? 2 : 1)) && box.Contains(point,.3f));
+    bool Near(Vector3 point, float radius) =>
+        (new Vector2(point.x-player.x,point.z-player.z)).sqrMagnitude < radius * radius;
+    bool OverUI() => EventSystem.current && EventSystem.current.IsPointerOverGameObject();
+
+    MuseumTarget MouseTarget()
+    {
+        var ray = eyes.ScreenPointToRay(pointer);
+        return Physics.Raycast(ray,out var hit,3.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)
+            ? hit.collider.GetComponent<MuseumTarget>() : null;
+    }
+
+    void SetHover(MuseumTarget target)
+    {
+        if (hover == target) return;
+        foreach (var renderer in highlighted)
+            if (renderer)
+                for (int index = 0; index < renderer.sharedMaterials.Length; index++)
+                    renderer.SetPropertyBlock(null,index);
+        hover = target;
+        highlighted = target ? target.model.GetComponentsInChildren<Renderer>() : Array.Empty<Renderer>();
+        foreach (var renderer in highlighted)
+        {
+            var materials = renderer.sharedMaterials;
+            for (var index = 0; index < materials.Length; index++)
+            {
+                var material = materials[index];
+                if (!material || !material.HasProperty("emissiveFactor")) continue;
+                renderer.GetPropertyBlock(glow,index);
+                glow.SetColor("emissiveFactor",new Color(1,.53f,.18f)*.35f);
+                renderer.SetPropertyBlock(glow,index);
+            }
+        }
+    }
+
+    void ShowMode(Mode next)
+    {
+        pressStart = null;
+        Prompt("");
+        SetHover(null);
+        mode = next;
+    }
+
+    void UpdateRoom(float dt)
+    {
+        var room = data.rooms.FirstOrDefault(entry => entry.Contains(player));
+        if (room == currentRoom) { candidateRoom = null; dwell = 0; return; }
+        if (candidateRoom != room) { candidateRoom = room; dwell = 0; }
+        dwell += dt;
+        if (dwell < .5f) return;
+        currentRoom = room;
+        candidateRoom = null;
+        dwell = 0;
+        if (room == null) return;
+        if (rooms.Add(room.info.id))
+        {
+            RoomBanner(room.info);
+            Notice(room.info.achievement + " · Ruang ditemukan " + rooms.Count + "/" + data.rooms.Length, 4);
+            CheckQuest();
+        }
+        else Notice(room.info.title, 1.6f);
+    }
+
+    void UpdateProgress(float dt)
+    {
+        int total = data.items.Count(entry => !entry.sekunder);
+        if (finished < 0 && rooms.Count == data.rooms.Length && inspected.Count == total)
+            finished = Time.realtimeSinceStartup;
+        if (!secretUnlocked && finished >= 0 && paintings.Count == data.items.Length-total &&
+            scores.Count == data.items.Count(entry => entry.kuis))
+        {
+            secretUnlocked = true;
+            secretHint = Time.unscaledTime + 9;
+        }
+        if (secretHint > 0 && Time.unscaledTime >= secretHint)
+        {
+            Notice("Ada sesuatu yang mulai bercahaya di taman…", 6);
+            secretHint = 0;
+        }
+        if (paintingHint > 0 && Time.unscaledTime >= paintingHint)
+        {
+            Notice("Kurator Sejati · Semua lukisan sudah kamu temukan",4);
+            paintingHint = 0;
+        }
+        if (finished >= 0 && !announced && mode == Mode.Walk)
+        {
+            finishDelay += dt;
+            if (finishDelay >= 1.5f)
+            {
+                announced = true;
+                Complete();
+            }
+        }
+    }
+
+    void UpdateWorld(float dt)
+    {
+        if (doorOpen)
+        {
+            doorAngle = Mathf.Lerp(doorAngle,85.5f,Mathf.Min(1,dt*2));
+            for (int index = 0; index < hinges.Length; index++)
+                if (hinges[index]) hinges[index].localRotation = hingeRest[index] * Quaternion.Euler(0, index == 0 ? -doorAngle : doorAngle,0);
+        }
+        if (clerk)
+        {
+            Vector3 direction = player - clerk.position;
+            direction.y = 0;
+            if (direction.sqrMagnitude > .01f) clerk.rotation = Quaternion.LookRotation(-direction);
+        }
+        UpdateLights(lampPool,data,transform.position);
+        UpdateEffects(dt);
+    }
+
+    static Light NewLight(Transform parent,string objectName)
+    {
+        var light = new GameObject(objectName).AddComponent<Light>();
+        light.transform.SetParent(parent,false);
+        light.type = LightType.Point;
+        return light;
+    }
+
+    public static void UpdateLights(Transform pool, MuseumData data, Vector3 eye)
+    {
+        while (pool.childCount < 8) NewLight(pool,"Cahaya ruangan");
+        var nearest = data.pointLights.OrderBy(light => (MuseumData.Position(light.position)-eye).sqrMagnitude).Take(8);
+        var index = 0;
+        foreach (var source in nearest)
+        {
+            var light = pool.GetChild(index++).GetComponent<Light>();
+            light.transform.position = MuseumData.Position(source.position);
+            light.color = source.Tint;
+            light.intensity = source.intensity * 1.15f;
+            light.range = source.range;
+        }
+    }
+
+    void BeginInspect(MuseumTarget target)
+    {
+        item = exhibitById[target.id];
+        savedPosition = transform.position;
+        savedRotation = transform.rotation;
+        transitionStart = savedPosition;
+        transitionRotation = savedRotation;
+        animation = observed = 0;
+        focus = MuseumData.Position(item.focus);
+        var direction = MuseumData.Position(item.direction);
+        orbitYaw = Mathf.Atan2(direction.x,direction.z) * Mathf.Rad2Deg;
+        orbitPolar = 90 - item.inspect.elevation;
+        orbitDistance = item.radius / Mathf.Sin(eyes.fieldOfView * Mathf.Deg2Rad / 2) * item.inspect.distance;
+        inspectLight.transform.position = focus + direction + Vector3.up;
+        inspectLight.intensity = 4.6f;
+        inspectLight.enabled = true;
+        ShowMode(Mode.EnterInspect);
+        if (item.kuis && !scores.ContainsKey(item.id)) ShowQuiz();
+        else ShowInspection();
+        if (item.sekunder && paintings.Add(item.id))
+        {
+            Notice("Lukisan ditemukan · " + item.nama + " · " + paintings.Count + "/18",4);
+            if (paintings.Count == 18) paintingHint = Time.unscaledTime + 4.2f;
+            CheckQuest();
+        }
+    }
+
+    Vector3 OrbitPosition()
+    {
+        var polar = orbitPolar * Mathf.Deg2Rad;
+        var yawRadians = orbitYaw * Mathf.Deg2Rad;
+        return focus + orbitDistance * new Vector3(Mathf.Sin(polar)*Mathf.Sin(yawRadians),Mathf.Cos(polar),Mathf.Sin(polar)*Mathf.Cos(yawRadians));
+    }
+
+    void UpdateInspect(float dt,Mouse mouse)
+    {
+        if (mode == Mode.EnterInspect || mode == Mode.ExitInspect)
+        {
+            bool leaving = mode == Mode.ExitInspect;
+            animation = Mathf.Min(1,animation + dt/.8f);
+            float t = Mathf.SmoothStep(0,1,animation);
+            var position = Vector3.Lerp(transitionStart,leaving?savedPosition:OrbitPosition(),t);
+            var rotation = Quaternion.Slerp(transitionRotation,leaving?savedRotation:Quaternion.LookRotation(focus-position),t);
+            transform.SetPositionAndRotation(position,rotation);
+            ShiftView(leaving?1-t:t);
+            if (animation >= 1)
+            {
+                if (!leaving) mode = Mode.Inspect;
+                else
+                {
+                    eyes.ResetProjectionMatrix();
+                    inspectLight.enabled = false;
+                    item = null;
+                    mode = Mode.Walk;
+                }
+            }
+            return;
+        }
+
+        if (mouse != null && !OverUI())
+        {
+            var delta = mouse.delta.ReadValue();
+            if (mouse.leftButton.isPressed)
+            {
+                orbitYaw -= delta.x*.45f;
+                orbitPolar = Mathf.Clamp(orbitPolar + delta.y*.45f,10,100);
+            }
+            var wheel = mouse.scroll.ReadValue().y;
+            if (wheel != 0) orbitDistance = Mathf.Clamp(orbitDistance * Mathf.Exp(-wheel*.001f),item.radius*1.1f,item.radius*3.5f);
+        }
+        var next = OrbitPosition();
+        transform.SetPositionAndRotation(next,Quaternion.LookRotation(focus-next));
+        ShiftView(1);
+        if (!quizOpen && !item.sekunder && !inspected.Contains(item.id))
+        {
+            observed += dt;
+            inspectionProgress.text = "Mengamati · " + Mathf.Clamp01(observed/3).ToString("P0");
+            if (observed >= 3 && inspected.Add(item.id))
+            {
+                inspectionProgress.text = "Koleksi tercatat";
+                Notice("Koleksi diperiksa · " + item.nama + " · " + inspected.Count + "/17",4);
+                CheckQuest();
+            }
+        }
+    }
+
+    void ShiftView(float factor)
+    {
+        eyes.ResetProjectionMatrix();
+        var projection = eyes.projectionMatrix;
+        projection.m02 += factor * .36f;
+        eyes.projectionMatrix = projection;
+    }
+
+    void ExitInspect()
+    {
+        if (mode == Mode.ExitInspect) return;
+        quizOpen = false;
+        ClearPanel();
+        transitionStart = transform.position;
+        transitionRotation = transform.rotation;
+        animation = 0;
+        mode = Mode.ExitInspect;
+    }
+
+    void Escape()
+    {
+        switch (mode)
+        {
+            case Mode.Dialog: CloseDialog(); break;
+            case Mode.EnterInspect:
+            case Mode.Inspect: ExitInspect(); break;
+            case Mode.Pause:
+            case Mode.Complete:
+            case Mode.Secret: ReturnToWalk(); break;
+            case Mode.Walk: ShowPause(); break;
+        }
+    }
+
+    static int Score(float latitude,float longitude,float[] truth,out double km)
+    {
+        const double toRadians = Math.PI/180;
+        double dlat = (truth[0]-latitude)*toRadians;
+        double dlon = (truth[1]-longitude)*toRadians;
+        double a = Math.Pow(Math.Sin(dlat/2),2) + Math.Cos(latitude*toRadians)*Math.Cos(truth[0]*toRadians)*Math.Pow(Math.Sin(dlon/2),2);
+        km = 6371*2*Math.Asin(Math.Min(1,Math.Sqrt(a)));
+        return (int)Math.Floor(5000*Math.Exp(-km/500)+.5);
+    }
+}
+

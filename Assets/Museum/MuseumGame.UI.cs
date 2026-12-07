@@ -1,0 +1,516 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public sealed partial class MuseumGame
+{
+    static readonly Color Paper = new Color32(230,226,214,255);
+    static readonly Color Gold = new Color32(232,201,122,255);
+    static readonly Color PanelColor = new Color32(27,31,42,248);
+    static readonly string[] Guide =
+    {
+        "Selamat sore, selamat datang di Museum Interaktif 3D! Saya Bima, petugas loket hari ini. Sebelum masuk, saya jelaskan sebentar, ya.",
+        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat. Tahan klik kiri lalu geser mouse untuk melihat sekeliling.",
+        "Ada delapan ruang yang bisa ditemukan, mulai dari kain tradisional, alat musik, sampai senjata pusaka. Ruang Pusaka ada di bagian paling dalam, di balik Aula.",
+        "Koleksi yang bisa diperiksa akan bercahaya saat kursormu mengarah ke sana. Tekan E atau klik, lalu amati beberapa detik sampai koleksinya tercatat.",
+        "Beberapa koleksi punya kuis tebak asal. Tebak daerah asalnya di peta sambil mengamati bendanya. Tidak wajib, tapi skornya lumayan untuk dipamerkan.",
+        "Kunjunganmu selesai setelah semua ruang dijelajahi dan semua koleksi diperiksa. Tekan Esc untuk melihat progres atau kontrol."
+    };
+    Canvas canvas;
+    RectTransform modal, toast, roomCard, prompt, overlay, mapArea;
+    RawImage mapImage;
+    Text toastText, roomText, promptText, overlayText, inspectionProgress, quizStatus, answerLabel;
+    RectTransform guessPin, truthPin, pinLine;
+    Button answerButton;
+    RectTransform[] mapLabels;
+    float toastUntil, roomUntil, mapZoom = 1;
+    Vector2 mapCenter, mapPress, mapDragStart;
+    Vector2? mapGuess;
+    bool mapDragging, showOverlay, restartArmed;
+    string[] dialogPages;
+    int dialogIndex;
+    Action dialogNext, dialogClose;
+    string activeQuest = "Beli tiket di loket";
+
+    void BuildUI()
+    {
+        if (!EventSystem.current) new GameObject("Museum EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
+        canvas = new GameObject("Museum UI",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvas.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1600,900);
+        scaler.matchWidthOrHeight = .5f;
+        if (!uiFont) uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var root = (RectTransform)canvas.transform;
+        toast = Box(root,"Pencapaian",new Vector2(.5f,.91f),new Vector2(750,56),Vector2.zero,PanelColor,false);
+        toastText = Label(toast,"",20,Gold,TextAnchor.MiddleCenter);
+        toast.gameObject.SetActive(false);
+        roomCard = Box(root,"Ruang",new Vector2(.5f,.78f),new Vector2(800,110),Vector2.zero,PanelColor,false);
+        roomText = Label(roomCard,"",21,Paper,TextAnchor.MiddleCenter);
+        roomCard.gameObject.SetActive(false);
+        prompt = Box(root,"Interaksi",new Vector2(.5f,.1f),new Vector2(700,46),Vector2.zero,PanelColor,false);
+        promptText = Label(prompt,"",19,Paper,TextAnchor.MiddleCenter);
+        prompt.gameObject.SetActive(false);
+        overlay = Box(root,"Performa",new Vector2(0,1),new Vector2(370,44),new Vector2(195,-34),PanelColor,false);
+        overlayText = Label(overlay,"",16,Paper,TextAnchor.MiddleCenter);
+        overlay.gameObject.SetActive(false);
+    }
+
+    RectTransform Rect(Transform parent,string objectName,Vector2 anchor,Vector2 size,Vector2 offset)
+    {
+        var rect = new GameObject(objectName,typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(parent,false);
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = offset;
+        return rect;
+    }
+
+    RectTransform Box(Transform parent,string objectName,Vector2 anchor,Vector2 size,Vector2 offset,Color color,bool blocks = true)
+    {
+        var rect = Rect(parent,objectName,anchor,size,offset);
+        var image = rect.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = blocks;
+        return rect;
+    }
+
+    Text Label(RectTransform parent,string text,int size,Color color,TextAnchor alignment = TextAnchor.UpperLeft)
+    {
+        var rect = Rect(parent,"Teks",new Vector2(.5f,.5f),Vector2.zero,Vector2.zero);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(12,5);
+        rect.offsetMax = new Vector2(-12,-5);
+        var label = rect.gameObject.AddComponent<Text>();
+        label.font = uiFont;
+        label.fontSize = size;
+        label.color = color;
+        label.text = text;
+        label.alignment = alignment;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    Text Line(string text,float y,float height,int size,Color color)
+    {
+        return Label(Rect(modal,"Baris",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-28,height),new Vector2(0,-y-height/2)),text,size,color);
+    }
+
+    Button MakeButton(string title,Vector2 offset,float width,Action callback,Transform parent = null)
+    {
+        var rect = Box(parent?parent:modal,title,new Vector2(.5f,0),new Vector2(width,43),offset,new Color32(67,65,61,255));
+        var button = rect.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(() => { if (callback != null) callback(); });
+        Label(rect,title,17,Paper,TextAnchor.MiddleCenter);
+        return button;
+    }
+
+    void Prompt(string message)
+    {
+        promptText.text = message;
+        prompt.gameObject.SetActive(message.Length > 0);
+    }
+
+    void Notice(string message,float seconds)
+    {
+        toastText.text = message;
+        toastUntil = Time.unscaledTime+seconds;
+        toast.gameObject.SetActive(true);
+    }
+
+    void RoomBanner(MuseumData.RoomInfo room)
+    {
+        roomText.text = room.title + " · " + room.subtitle + "\n" + room.description;
+        roomUntil = Time.unscaledTime+5.5f;
+        roomCard.gameObject.SetActive(true);
+    }
+
+    void ClearPanel()
+    {
+        if (modal) { modal.gameObject.SetActive(false); Destroy(modal.gameObject); }
+        modal = null;
+    }
+
+    void Panel(string title,float width,float height,bool side = false)
+    {
+        ClearPanel();
+        modal = Box(canvas.transform,title,side?new Vector2(.805f,.5f):new Vector2(.5f,.5f),
+            new Vector2(width,height),Vector2.zero,PanelColor);
+        Line(title,10,48,25,Gold);
+    }
+
+    void CheckQuest()
+    {
+        string next = !ticket ? "Beli tiket di loket" : rooms.Count == 0 ? "Masuki museum" :
+            rooms.Count < 8 ? "Jelajahi semua ruang" : inspected.Count < 17 ? "Periksa koleksi" :
+            scores.Count < 3 ? "Ikuti kuis tebak asal koleksi" : paintings.Count < 18 ? "Temukan semua lukisan" : "";
+        if (next == activeQuest) return;
+        activeQuest = next;
+        if (next.Length > 0) Notice("Quest baru: " + next,4);
+    }
+
+    void Talk()
+    {
+        if (!ticket)
+            OpenDialog(Guide.Concat(new[] {"Tiket masuknya Rp10.000 per orang. Mau beli sekarang?"}).ToArray(),
+                new[] { ("Beli tiket", (Action)Buy), ("Nanti dulu", (Action)CloseDialog) });
+        else
+            OpenDialog(new[] {"Tiketmu sudah ada. Silakan masuk lewat pintu di bawah papan Pintu Masuk, ya. Selamat menikmati!"},
+                new[] { ("Tutup", (Action)CloseDialog), ("Ulangi panduan", (Action)(() => OpenDialog(Guide))) });
+    }
+
+    void OpenDialog(string[] pages,(string label,Action action)[] choices = null,Action onClose = null)
+    {
+        ShowMode(Mode.Dialog);
+        dialogPages = pages;
+        dialogIndex = 0;
+        dialogClose = onClose;
+        dialogActions.Clear();
+        if (choices != null) dialogActions.AddRange(choices.Select(choice => choice.action));
+        dialogNext = () => RenderDialog(choices);
+        dialogNext();
+    }
+
+    void RenderDialog((string label,Action action)[] choices)
+    {
+        Panel("Mas Bima · Petugas Loket",750,262);
+        Line(dialogPages[dialogIndex],64,118,21,Paper);
+        if (dialogIndex == dialogPages.Length-1 && choices != null)
+        {
+            for (int index = 0; index < choices.Length; index++)
+                MakeButton(choices[index].label,new Vector2(index == 0 ? -103 : 103,42),188,choices[index].action);
+        }
+        else MakeButton(dialogIndex < dialogPages.Length-1 ? "Lanjut" : "Tutup",new Vector2(0,42),175,AdvanceDialog);
+        PlaySound("blip",.5f);
+    }
+
+    void AdvanceDialog()
+    {
+        if (dialogIndex < dialogPages.Length-1) { dialogIndex++; dialogNext(); }
+        else if (dialogActions.Count > 0) dialogActions[0]();
+        else CloseDialog();
+    }
+
+    void CloseDialog()
+    {
+        var onClose = dialogClose;
+        dialogClose = null;
+        ReturnToWalk();
+        onClose?.Invoke();
+    }
+
+    void Buy()
+    {
+        PlaySound("coin",.7f);
+        doorOpen = true;
+        StartMusic();
+        OpenDialog(new[] {"Terima kasih! Ini tiketnya. Pintunya sudah saya bukakan. Selamat menjelajah, semoga betah!"},
+            onClose: () => { ticket = true; CheckQuest(); });
+    }
+
+    void ReturnToWalk()
+    {
+        ClearPanel();
+        ShowMode(Mode.Walk);
+    }
+
+    void ShowInspection()
+    {
+        quizOpen = false;
+        Panel(item.nama,565,663,true);
+        var contents = string.Join("\n",new[] { item.asal,item.periode,item.bahan,item.seniman }.Where(value => !string.IsNullOrWhiteSpace(value))) +
+            "\n\n" + item.deskripsi;
+        if (item.sumber?.Length > 0) contents += "\n\nSumber\n" + string.Join("\n",item.sumber);
+        ScrollText(contents,65,468);
+        inspectionProgress = Line(item.sekunder ? "Koleksi pendukung" :
+            inspected.Contains(item.id) ? "Koleksi tercatat" : "Mengamati · 0%",541,39,17,Gold);
+        MakeButton("Kembali · Esc",new Vector2(0,39),220,ExitInspect);
+        roomCard.gameObject.SetActive(false);
+    }
+
+    void ScrollText(string contents,float top,float height)
+    {
+        var scroll = Box(modal,"Informasi",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-30,height),
+            new Vector2(0,-top-height/2),new Color32(25,28,37,255));
+        scroll.gameObject.AddComponent<RectMask2D>();
+        var bounds = Rect(scroll,"Isi",new Vector2(.5f,1),new Vector2(scroll.sizeDelta.x, height),Vector2.zero);
+        bounds.pivot = new Vector2(.5f,1);
+        var info = Label(bounds,contents,18,Paper);
+        bounds.sizeDelta = new Vector2(scroll.sizeDelta.x,Mathf.Max(height,info.preferredHeight+25));
+        var component = scroll.gameObject.AddComponent<ScrollRect>();
+        component.viewport = scroll;
+        component.content = bounds;
+        component.horizontal = false;
+        component.movementType = ScrollRect.MovementType.Clamped;
+        component.scrollSensitivity = 28;
+    }
+
+    void ShowQuiz()
+    {
+        quizOpen = true;
+        quizAnswered = false;
+        mapZoom = 1;
+        mapCenter = new Vector2(.5f,.5f);
+        mapGuess = null;
+        mapDragging = false;
+        Panel("Tebak asal · " + item.nama,565,590,true);
+        Line("Letakkan pin di peta. Seret untuk menggeser dan gunakan roda mouse untuk memperbesar.",67,78,18,Paper);
+        mapArea = Rect(modal,"Peta",new Vector2(.5f,1),new Vector2(520,213),new Vector2(0,-256));
+        mapImage = mapArea.gameObject.AddComponent<RawImage>();
+        mapImage.texture = quizMap;
+        mapArea.gameObject.AddComponent<RectMask2D>();
+        mapLabels = data.mapLabels.Select(source =>
+        {
+            var area = Rect(mapArea,source.name,new Vector2(.5f,.5f),new Vector2(165,24),Vector2.zero);
+            var label = Label(area,source.name+(source.city?"\n•":""),source.minZoom==1?13:11,
+                source.minZoom==1?Gold:Paper,TextAnchor.MiddleCenter);
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            label.gameObject.AddComponent<Outline>().effectColor = new Color32(20,24,32,220);
+            return area;
+        }).ToArray();
+        guessPin = MapPin("Tebakan",new Color32(224,90,79,255));
+        truthPin = MapPin("Asal",Gold);
+        pinLine = Box(mapArea,"Jarak",new Vector2(.5f,.5f),new Vector2(0,2),Vector2.zero,Paper,false);
+        pinLine.SetAsFirstSibling();
+        quizStatus = Line("",387,82,18,Paper);
+        answerButton = MakeButton("Kunci tebakan",new Vector2(111,39),206,AnswerQuiz);
+        answerLabel = answerButton.GetComponentInChildren<Text>();
+        MakeButton("Batal · Esc",new Vector2(-111,39),206,ExitInspect);
+        DrawMap();
+        roomCard.gameObject.SetActive(false);
+    }
+
+    RectTransform MapPin(string title,Color color)
+    {
+        var pin = Rect(mapArea,title,new Vector2(.5f,.5f),new Vector2(31,31),Vector2.zero);
+        var label = Label(pin,"●",20,color,TextAnchor.MiddleCenter);
+        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+        return pin;
+    }
+
+    void UpdateMap()
+    {
+        var mouse = Mouse.current;
+        if (mouse == null || !mapArea) return;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(mapArea,pointer,null,out var point);
+        var size = mapArea.rect.size;
+        var normalized = new Vector2(point.x/size.x+.5f,point.y/size.y+.5f);
+        bool inside = mapArea.rect.Contains(point);
+        if (inside && mouse.leftButton.wasPressedThisFrame)
+        {
+            mapDragging = true;
+            mapPress = pointer;
+            mapDragStart = mapCenter;
+        }
+        if (mapDragging && mouse.leftButton.isPressed)
+        {
+            var delta = (pointer-mapPress)/canvas.scaleFactor;
+            mapCenter = mapDragStart - new Vector2(delta.x/size.x,delta.y/size.y)/mapZoom;
+            DrawMap();
+        }
+        if (mapDragging && mouse.leftButton.wasReleasedThisFrame)
+        {
+            mapDragging = false;
+            if (!quizAnswered && inside && Vector2.Distance(pointer,mapPress) < 5)
+                mapGuess = MapCoordinate(normalized);
+            DrawMap();
+        }
+        var wheel = mouse.scroll.ReadValue().y;
+        if (inside && wheel != 0)
+        {
+            var anchor = MapCoordinate(normalized);
+            mapZoom = Mathf.Clamp(mapZoom*Mathf.Exp(wheel*.0015f),1,8);
+            mapCenter = anchor - (normalized-Vector2.one*.5f)/mapZoom;
+            DrawMap();
+        }
+    }
+
+    Vector2 MapCoordinate(Vector2 normalized) => mapCenter+(normalized-Vector2.one*.5f)/mapZoom;
+    void DrawMap()
+    {
+        float half = .5f/mapZoom;
+        mapCenter.x = Mathf.Clamp(mapCenter.x,half,1-half);
+        mapCenter.y = Mathf.Clamp(mapCenter.y,half,1-half);
+        mapImage.uvRect = new Rect(mapCenter.x-half,mapCenter.y-half,2*half,2*half);
+        for (var index=0; index<mapLabels.Length; index++)
+        {
+            var label = data.mapLabels[index];
+            var point = new Vector2((label.longitude-93)/50,(label.latitude+12.5f)/20.5f);
+            mapLabels[index].gameObject.SetActive(mapZoom>=label.minZoom);
+            mapLabels[index].anchoredPosition = Vector2.Scale((point-mapCenter)*mapZoom,mapArea.rect.size) +
+                (label.city?Vector2.up*6:Vector2.zero);
+        }
+        Vector2? truth = quizAnswered ? new Vector2((item.koordinat[1]-93)/50,(item.koordinat[0]+12.5f)/20.5f) : null;
+        SetPin(guessPin,mapGuess);
+        SetPin(truthPin,truth);
+        pinLine.gameObject.SetActive(truth.HasValue && mapGuess.HasValue);
+        if (pinLine.gameObject.activeSelf)
+        {
+            var delta = truthPin.anchoredPosition-guessPin.anchoredPosition;
+            pinLine.anchoredPosition = (truthPin.anchoredPosition+guessPin.anchoredPosition)/2;
+            pinLine.sizeDelta = new Vector2(delta.magnitude,2);
+            pinLine.localRotation = Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+        }
+        answerButton.interactable = mapGuess.HasValue;
+    }
+
+    void SetPin(RectTransform pin,Vector2? coordinate)
+    {
+        pin.gameObject.SetActive(coordinate.HasValue);
+        if (coordinate.HasValue)
+            pin.anchoredPosition = Vector2.Scale((coordinate.Value-mapCenter)*mapZoom,mapArea.rect.size);
+    }
+
+    void AnswerQuiz()
+    {
+        if (!mapGuess.HasValue) return;
+        var guess = mapGuess.Value;
+        var score = Score(guess.y*20.5f-12.5f,guess.x*50+93,item.koordinat,out var km);
+        if (!quizAnswered)
+        {
+            quizAnswered = true;
+            quizStatus.text = $"Jarak tebakan {km:N0} km · Skor {score:N0} / 5.000";
+            answerLabel.text = "Lihat koleksi";
+            PlaySound("quiz-answer",.7f);
+            DrawMap();
+            return;
+        }
+        scores.TryAdd(item.id,score);
+        ShowInspection();
+        Notice("Kuis dijawab · " + item.nama + " · " + score.ToString("N0"),4);
+        CheckQuest();
+    }
+
+    void ShowPause()
+    {
+        ShowMode(Mode.Pause);
+        restartArmed = false;
+        Panel("Museum dijeda",820,750);
+        var status = $"Quest\n{(ticket?"✓":"○")} Beli tiket   {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
+            $"Ruang {rooms.Count}/8   Koleksi {inspected.Count}/17   Kuis {scores.Count}/3   Lukisan {paintings.Count}/18\n\n" +
+            string.Join("     ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"✓ ":"○ ")+room.info.title)) +
+            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat\nTahan klik kiri  Menoleh   E / Klik  Interaksi\nInspeksi: seret untuk orbit, roda mouse untuk zoom";
+        Line(status,65,275,20,Paper);
+        Line("Musik · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),369,44,19,Gold);
+        Line(data.musicCredit,413,32,14,Paper);
+        var range = Box(modal,"Volume",new Vector2(.5f,0),new Vector2(585,12),new Vector2(0,301),new Color32(79,75,69,255));
+        var handle = Box(range,"Penggeser",new Vector2(.5f,.5f),new Vector2(23,27),Vector2.zero,Gold);
+        var slider = range.gameObject.AddComponent<Slider>();
+        slider.handleRect = handle;
+        slider.targetGraphic = handle.GetComponent<Image>();
+        slider.value = volume;
+        slider.onValueChanged.AddListener(value => { volume = value; PlayerPrefs.SetFloat("Museum.Volume",value); });
+        var musicToggle = MakeButton(musicMuted?"Musik: mati":"Musik: aktif",new Vector2(-139,237),220,null);
+        musicToggle.onClick.AddListener(() =>
+        {
+            musicMuted = !musicMuted;
+            musicToggle.GetComponentInChildren<Text>().text = musicMuted?"Musik: mati":"Musik: aktif";
+            PlayerPrefs.SetInt("Museum.MusicMuted",musicMuted?1:0);
+        });
+        var effectToggle = MakeButton(sfxMuted?"Efek: mati":"Efek: aktif",new Vector2(139,237),220,null);
+        effectToggle.onClick.AddListener(() =>
+        {
+            sfxMuted = !sfxMuted;
+            effectToggle.GetComponentInChildren<Text>().text = sfxMuted?"Efek: mati":"Efek: aktif";
+            PlayerPrefs.SetInt("Museum.SfxMuted",sfxMuted?1:0);
+        });
+        var restart = MakeButton("Mulai ulang",new Vector2(-137,63),230,null);
+        restart.onClick.AddListener(() =>
+        {
+            if (restartArmed) Restart();
+            else { restartArmed = true; restart.GetComponentInChildren<Text>().text = "Ya, mulai ulang"; }
+        });
+        MakeButton("Lanjut",new Vector2(137,63),230,ReturnToWalk);
+    }
+
+    void Complete()
+    {
+        ShowMode(Mode.Complete);
+        Panel("Kunjungan selesai",685,475);
+        var elapsed = TimeSpan.FromSeconds(finished-started);
+        Line($"Ruang dijelajahi        {rooms.Count}/8\nKoleksi diperiksa       {inspected.Count}/17\n" +
+            $"Lama kunjungan          {(int)elapsed.TotalMinutes}m {elapsed.Seconds}s" +
+            (scores.Count > 0 ? $"\nSkor kuis               {scores.Values.Sum():N0}/15.000" : ""),77,240,23,Paper);
+        MakeButton("Mulai ulang",new Vector2(-137,63),230,Restart);
+        MakeButton("Lanjut menjelajah",new Vector2(137,63),230,ReturnToWalk);
+        PlaySound("completion",.8f);
+        BurstPetals();
+    }
+
+    void OpenSecret()
+    {
+        ShowMode(Mode.Secret);
+        Panel("Asal-usul museum",850,785);
+        float ratio = (float)secretImage.width/secretImage.height;
+        float width = Mathf.Min(765,615*ratio);
+        var picture = Rect(modal,"Dokumen",new Vector2(.5f,.54f),new Vector2(width,width/ratio),Vector2.zero);
+        var image = picture.gameObject.AddComponent<RawImage>();
+        image.texture = secretImage;
+        MakeButton("Tutup",new Vector2(0,42),230,ReturnToWalk);
+        PlaySound("easter-egg",.8f);
+        if (!secretSeen)
+        {
+            secretSeen = true;
+            Notice("Pencari Asal-usul · Kamu menemukan alasan museum ini ada",4);
+        }
+    }
+
+    void Restart()
+    {
+        PlayerPrefs.Save();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    void UpdateOverlay()
+    {
+        if (toast.gameObject.activeSelf && Time.unscaledTime >= toastUntil) toast.gameObject.SetActive(false);
+        if (roomCard.gameObject.activeSelf && Time.unscaledTime >= roomUntil) roomCard.gameObject.SetActive(false);
+        if (quizOpen) UpdateMap();
+#if UNITY_EDITOR
+        var keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.backquoteKey.wasPressedThisFrame)
+        {
+            showOverlay = !showOverlay;
+            overlay.gameObject.SetActive(showOverlay);
+            if (showOverlay) Notice("Mode uji Editor · F6 koleksi terakhir · F7 semua · F8 lukisan terakhir",4);
+        }
+        if (showOverlay)
+        {
+            overlayText.text = $"Performa · {1/Mathf.Max(.001f,Time.smoothDeltaTime):F0} FPS · {UnityEditor.UnityStats.drawCalls} draw";
+            if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) DebugProgress(1);
+            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) DebugProgress(0);
+            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame) DebugProgress(2);
+        }
+#endif
+    }
+
+#if UNITY_EDITOR
+    void DebugProgress(int mode)
+    {
+        doorOpen = ticket = true;
+        StartMusic();
+        if (mode != 2)
+        {
+            foreach (var room in data.rooms) rooms.Add(room.info.id);
+            foreach (var exhibit in data.items.Where(entry=>!entry.sekunder && (mode != 1 || entry.id != "pinisi")))
+                inspected.Add(exhibit.id);
+        }
+        if (mode != 1)
+        {
+            foreach (var exhibit in data.items.Where(entry=>entry.sekunder && (mode != 2 || entry.id != "lukisan-diponegoro")))
+                paintings.Add(exhibit.id);
+        }
+        if (mode == 0)
+            foreach (var exhibit in data.items.Where(entry=>entry.kuis)) scores.TryAdd(exhibit.id,5000);
+        CheckQuest();
+    }
+#endif
+}
+
