@@ -346,6 +346,9 @@ public sealed partial class MuseumGame : MonoBehaviour
             light.color = source.Tint;
             light.intensity = source.intensity * 1.15f;
             light.range = source.range;
+            // Grafika: only the two lamps nearest the viewer cast soft shadows (cost vs. realism)
+            light.shadows = index <= 2 ? LightShadows.Soft : LightShadows.None;
+            light.shadowStrength = 0.85f;
         }
     }
 
