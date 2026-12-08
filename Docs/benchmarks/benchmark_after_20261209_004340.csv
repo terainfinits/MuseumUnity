@@ -1,0 +1,4 @@
+label,view,batches,setpass,drawcalls,triangles,shadowcasters,render_loop_ms,cpu_frame_ms,gpu_frame_ms,fps_estimate
+after,Taman depan,0,276,3534,2312834,2812,0.00,12.40,0.00,81
+after,Lobi,0,307,3379,2749178,3151,0.00,19.76,0.00,51
+after,Aula,0,256,4251,2931564,3032,0.00,18.16,0.00,55
