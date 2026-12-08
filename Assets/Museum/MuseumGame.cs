@@ -14,6 +14,9 @@ public sealed partial class MuseumGame : MonoBehaviour
     public AudioClip[] music, sounds;
     public Font uiFont;
 
+    /// <summary>Raised with (exhibit id, focus point) when an exhibit is recorded or a painting is found.</summary>
+    public event Action<string, Vector3> ItemInspected;
+
     enum Mode { Walk, Dialog, Pause, EnterInspect, Inspect, ExitInspect, Complete, Secret }
     Mode mode;
     MuseumData data;
@@ -388,6 +391,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         if (item.sekunder && paintings.Add(item.id))
         {
             Notice("Lukisan ditemukan · " + item.nama + " · " + paintings.Count + "/18",4);
+            ItemInspected?.Invoke(item.id, focus);
             if (paintings.Count == 18) paintingHint = Time.unscaledTime + 4.2f;
             CheckQuest();
         }
@@ -448,6 +452,7 @@ public sealed partial class MuseumGame : MonoBehaviour
             {
                 inspectionProgress.text = "Koleksi tercatat";
                 Notice("Koleksi diperiksa · " + item.nama + " · " + inspected.Count + "/17",4);
+                ItemInspected?.Invoke(item.id, focus);
                 CheckQuest();
             }
         }
