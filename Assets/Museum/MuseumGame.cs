@@ -21,6 +21,11 @@ public sealed partial class MuseumGame : MonoBehaviour
 
     enum Mode { Walk, Dialog, Pause, EnterInspect, Inspect, ExitInspect, Complete, Secret }
     Mode mode;
+
+    // Read-only state for presentation components (depth of field, VFX)
+    public bool IsInspecting => mode == Mode.EnterInspect || mode == Mode.Inspect;
+    public bool IsMenuOpen => mode == Mode.Pause || mode == Mode.Complete || mode == Mode.Secret;
+    public Vector3 InspectFocus => focus;
     MuseumData data;
     Camera eyes;
     Transform lampPool, clerk;
