@@ -15060,7 +15060,7 @@ GameObject:
   - component: {fileID: 85439836}
   - component: {fileID: 85439837}
   m_Layer: 0
-  m_Name: Lampu ruangan 18
+  m_Name: Lampu berkap 18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15075,12 +15075,12 @@ Light:
   m_GameObject: {fileID: 85439835}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -15168,7 +15168,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 85439835}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0.00000024432956, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 3, y: 2.8, z: 26.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -25501,7 +25501,7 @@ GameObject:
   - component: {fileID: 145459554}
   - component: {fileID: 145459555}
   m_Layer: 0
-  m_Name: Lampu ruangan 02
+  m_Name: Downlight 02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25516,12 +25516,12 @@ Light:
   m_GameObject: {fileID: 145459553}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 4.691209
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -25609,8 +25609,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145459553}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.55, y: 3.2, z: -2}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -8.55, y: 3.05, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -55917,7 +55917,7 @@ GameObject:
   - component: {fileID: 282614770}
   - component: {fileID: 282614771}
   m_Layer: 0
-  m_Name: Lampu ruangan 31
+  m_Name: Lampu berkap 31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55932,12 +55932,12 @@ Light:
   m_GameObject: {fileID: 282614769}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.7949998
   m_Range: 8
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -56025,7 +56025,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 282614769}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.0000001738822}
   m_LocalPosition: {x: 0, y: 4.0179214, z: -0.78557503}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -105430,7 +105430,7 @@ GameObject:
   - component: {fileID: 527168138}
   - component: {fileID: 527168139}
   m_Layer: 0
-  m_Name: Lampu ruangan 23
+  m_Name: Lampu berkap 23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105445,12 +105445,12 @@ Light:
   m_GameObject: {fileID: 527168137}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -105538,7 +105538,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 527168137}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0.0000006811612, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -12.798472, y: 3, z: -1.5988563}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -131080,7 +131080,7 @@ GameObject:
   - component: {fileID: 665738079}
   - component: {fileID: 665738080}
   m_Layer: 0
-  m_Name: Lampu ruangan 05
+  m_Name: Downlight 05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -131095,12 +131095,12 @@ Light:
   m_GameObject: {fileID: 665738078}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 4.691209
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -131188,8 +131188,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 665738078}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.55, y: 3.2, z: 7}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 8.55, y: 3.05, z: 7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -132432,7 +132432,7 @@ GameObject:
   - component: {fileID: 678847732}
   - component: {fileID: 678847733}
   m_Layer: 0
-  m_Name: Lampu ruangan 04
+  m_Name: Downlight 04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -132447,12 +132447,12 @@ Light:
   m_GameObject: {fileID: 678847731}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 4.691209
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -132540,8 +132540,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 678847731}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.55, y: 3.2, z: -2}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 8.55, y: 3.05, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -136791,7 +136791,7 @@ GameObject:
   - component: {fileID: 705414078}
   - component: {fileID: 705414079}
   m_Layer: 0
-  m_Name: Lampu ruangan 07
+  m_Name: Downlight 07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136806,12 +136806,12 @@ Light:
   m_GameObject: {fileID: 705414077}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 6.271743
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -136899,8 +136899,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 705414077}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.1, y: 3.7, z: 5}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -15.1, y: 3.55, z: 5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -177020,7 +177020,7 @@ GameObject:
   - component: {fileID: 909907952}
   - component: {fileID: 909907953}
   m_Layer: 0
-  m_Name: Lampu ruangan 19
+  m_Name: Lampu berkap 19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -177035,12 +177035,12 @@ Light:
   m_GameObject: {fileID: 909907951}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -177128,7 +177128,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 909907951}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: -3, y: 2.8, z: 26.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -181070,7 +181070,7 @@ GameObject:
   - component: {fileID: 930725531}
   - component: {fileID: 930725532}
   m_Layer: 0
-  m_Name: Lampu ruangan 37
+  m_Name: Lampu berkap 37
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -181085,12 +181085,12 @@ Light:
   m_GameObject: {fileID: 930725530}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -181178,7 +181178,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 930725530}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: 0.0000009728845, z: -0, w: 0.7071068}
   m_LocalPosition: {x: -8.3, y: 2.7968554, z: 6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -182690,7 +182690,7 @@ GameObject:
   - component: {fileID: 940631345}
   - component: {fileID: 940631346}
   m_Layer: 0
-  m_Name: Lampu ruangan 13
+  m_Name: Downlight 13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -182705,12 +182705,12 @@ Light:
   m_GameObject: {fileID: 940631344}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8509804, b: 0.627451, a: 1}
   m_Intensity: 8.8550005
-  m_Range: 14
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 15.400001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -182798,8 +182798,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 940631344}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 4.5, z: 18}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 4.35, z: 18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -198848,7 +198848,7 @@ GameObject:
   - component: {fileID: 1035361317}
   - component: {fileID: 1035361318}
   m_Layer: 0
-  m_Name: Lampu ruangan 08
+  m_Name: Downlight 08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -198863,12 +198863,12 @@ Light:
   m_GameObject: {fileID: 1035361316}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 6.271743
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -198956,8 +198956,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1035361316}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.1, y: 3.7, z: -1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 15.1, y: 3.55, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -209297,7 +209297,7 @@ GameObject:
   - component: {fileID: 1093619706}
   - component: {fileID: 1093619707}
   m_Layer: 0
-  m_Name: Lampu ruangan 32
+  m_Name: Lampu berkap 32
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -209312,12 +209312,12 @@ Light:
   m_GameObject: {fileID: 1093619705}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 6.3250003
   m_Range: 8
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -209405,7 +209405,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1093619705}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0.0000002601448, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 4.0179214, z: -4.414425}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -210255,7 +210255,7 @@ GameObject:
   - component: {fileID: 1098570270}
   - component: {fileID: 1098570271}
   m_Layer: 0
-  m_Name: Lampu ruangan 11
+  m_Name: Downlight 11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -210270,12 +210270,12 @@ Light:
   m_GameObject: {fileID: 1098570269}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 20.565268
-  m_Range: 21
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 23.1
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -210363,8 +210363,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1098570269}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: 6.7, z: 18}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 5, y: 6.5499997, z: 18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -211034,7 +211034,7 @@ GameObject:
   - component: {fileID: 1102185112}
   - component: {fileID: 1102185113}
   m_Layer: 0
-  m_Name: Lampu ruangan 35
+  m_Name: Lampu berkap 35
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -211049,12 +211049,12 @@ Light:
   m_GameObject: {fileID: 1102185111}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -211142,7 +211142,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1102185111}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.70710737, y: -0, z: -0, w: 0.7071063}
   m_LocalPosition: {x: -8.8, y: 2.8119922, z: 7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -211341,7 +211341,7 @@ GameObject:
   - component: {fileID: 1102992608}
   - component: {fileID: 1102992609}
   m_Layer: 0
-  m_Name: Lampu ruangan 22
+  m_Name: Lampu berkap 22
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -211356,12 +211356,12 @@ Light:
   m_GameObject: {fileID: 1102992607}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -211449,7 +211449,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1102992607}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.70710707, y: -0, z: -0, w: 0.7071065}
   m_LocalPosition: {x: -15.1, y: 3, z: 5.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -216437,7 +216437,7 @@ GameObject:
   - component: {fileID: 1130321583}
   - component: {fileID: 1130321584}
   m_Layer: 0
-  m_Name: Lampu ruangan 24
+  m_Name: Lampu berkap 24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -216452,12 +216452,12 @@ Light:
   m_GameObject: {fileID: 1130321582}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -216545,7 +216545,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1130321582}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.70710695, y: 0.00000068116134, z: -0, w: 0.7071066}
   m_LocalPosition: {x: -12.905187, y: 3, z: 5.303916}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -227395,7 +227395,7 @@ GameObject:
   - component: {fileID: 1182948670}
   - component: {fileID: 1182948671}
   m_Layer: 0
-  m_Name: Lampu ruangan 06
+  m_Name: Downlight 06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -227410,12 +227410,12 @@ Light:
   m_GameObject: {fileID: 1182948669}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 6.271743
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -227503,8 +227503,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1182948669}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.1, y: 3.7, z: -1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -15.1, y: 3.55, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -228196,7 +228196,7 @@ GameObject:
   - component: {fileID: 1187045680}
   - component: {fileID: 1187045681}
   m_Layer: 0
-  m_Name: Lampu ruangan 00
+  m_Name: Downlight 00
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -228211,12 +228211,12 @@ Light:
   m_GameObject: {fileID: 1187045679}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 10.12
-  m_Range: 15
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 16.5
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -228304,8 +228304,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1187045679}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.5, y: 4.7, z: -3.5}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -3.5, y: 4.5499997, z: -3.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -246055,7 +246055,7 @@ GameObject:
   - component: {fileID: 1276655467}
   - component: {fileID: 1276655468}
   m_Layer: 0
-  m_Name: Lampu ruangan 14
+  m_Name: Downlight 14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -246070,12 +246070,12 @@ Light:
   m_GameObject: {fileID: 1276655466}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.88235295, b: 0.6901961, a: 1}
   m_Intensity: 2.53
-  m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 4.4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -246163,8 +246163,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276655466}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.5, y: 2.2, z: -8.1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -4.5, y: 2.05, z: -8.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -247082,7 +247082,7 @@ GameObject:
   - component: {fileID: 1280575040}
   - component: {fileID: 1280575041}
   m_Layer: 0
-  m_Name: Lampu ruangan 10
+  m_Name: Downlight 10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -247097,12 +247097,12 @@ Light:
   m_GameObject: {fileID: 1280575039}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 20.565268
-  m_Range: 21
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 23.1
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -247190,8 +247190,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1280575039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5, y: 6.7, z: 18}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -5, y: 6.5499997, z: 18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -263698,7 +263698,7 @@ GameObject:
   - component: {fileID: 1339070831}
   - component: {fileID: 1339070832}
   m_Layer: 0
-  m_Name: Lampu ruangan 21
+  m_Name: Lampu berkap 21
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -263713,12 +263713,12 @@ Light:
   m_GameObject: {fileID: 1339070830}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -263806,7 +263806,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1339070830}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.00000011920943, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -15.1, y: 2.8, z: -2.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -296927,7 +296927,7 @@ GameObject:
   - component: {fileID: 1513263878}
   - component: {fileID: 1513263879}
   m_Layer: 0
-  m_Name: Lampu ruangan 12
+  m_Name: Downlight 12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -296942,12 +296942,12 @@ Light:
   m_GameObject: {fileID: 1513263877}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.78431374, b: 0.5647059, a: 1}
   m_Intensity: 2.111044
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -297035,8 +297035,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1513263877}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.2, z: 27}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 3.05, z: 27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -302544,7 +302544,7 @@ GameObject:
   - component: {fileID: 1544838252}
   - component: {fileID: 1544838253}
   m_Layer: 0
-  m_Name: Lampu ruangan 03
+  m_Name: Downlight 03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -302559,12 +302559,12 @@ Light:
   m_GameObject: {fileID: 1544838251}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 4.691209
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -302652,8 +302652,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1544838251}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.55, y: 3.2, z: 7}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -8.55, y: 3.05, z: 7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -304943,7 +304943,7 @@ GameObject:
   - component: {fileID: 1560954754}
   - component: {fileID: 1560954755}
   m_Layer: 0
-  m_Name: Lampu ruangan 01
+  m_Name: Downlight 01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -304958,12 +304958,12 @@ Light:
   m_GameObject: {fileID: 1560954753}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 10.12
-  m_Range: 15
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 16.5
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -305051,8 +305051,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1560954753}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.5, y: 4.7, z: -3.5}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 3.5, y: 4.5499997, z: -3.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -321621,7 +321621,7 @@ GameObject:
   - component: {fileID: 1649711603}
   - component: {fileID: 1649711604}
   m_Layer: 0
-  m_Name: Lampu ruangan 38
+  m_Name: Lampu berkap 38
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -321636,12 +321636,12 @@ Light:
   m_GameObject: {fileID: 1649711602}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -321729,7 +321729,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1649711602}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071063, y: -0, z: -0, w: 0.70710737}
   m_LocalPosition: {x: 8.8, y: 2.804375, z: 7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -332199,7 +332199,7 @@ GameObject:
   - component: {fileID: 1717113335}
   - component: {fileID: 1717113336}
   m_Layer: 0
-  m_Name: Lampu ruangan 39
+  m_Name: Lampu berkap 39
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -332214,12 +332214,12 @@ Light:
   m_GameObject: {fileID: 1717113334}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -332307,7 +332307,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1717113334}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 8.8, y: 2.7883594, z: -1.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -357772,7 +357772,7 @@ GameObject:
   - component: {fileID: 1847188858}
   - component: {fileID: 1847188859}
   m_Layer: 0
-  m_Name: Lampu ruangan 28
+  m_Name: Lampu berkap 28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357787,12 +357787,12 @@ Light:
   m_GameObject: {fileID: 1847188857}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -357880,7 +357880,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1847188857}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: 12.957684, y: 3, z: -1.2699465}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -361095,7 +361095,7 @@ GameObject:
   - component: {fileID: 1867147306}
   - component: {fileID: 1867147307}
   m_Layer: 0
-  m_Name: Lampu ruangan 36
+  m_Name: Lampu berkap 36
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -361110,12 +361110,12 @@ Light:
   m_GameObject: {fileID: 1867147305}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -361203,7 +361203,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1867147305}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: -8.8, y: 2.8149219, z: -1.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -375101,7 +375101,7 @@ GameObject:
   - component: {fileID: 1943163873}
   - component: {fileID: 1943163874}
   m_Layer: 0
-  m_Name: Lampu ruangan 09
+  m_Name: Downlight 09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -375116,12 +375116,12 @@ Light:
   m_GameObject: {fileID: 1943163872}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.9098039, b: 0.7529412, a: 1}
   m_Intensity: 6.271743
-  m_Range: 12
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_Range: 13.200001
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 55
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -375209,8 +375209,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1943163872}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.1, y: 3.7, z: 5}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 15.1, y: 3.55, z: 5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -382474,7 +382474,7 @@ GameObject:
   - component: {fileID: 1979931677}
   - component: {fileID: 1979931678}
   m_Layer: 0
-  m_Name: Lampu ruangan 20
+  m_Name: Lampu berkap 20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -382489,12 +382489,12 @@ Light:
   m_GameObject: {fileID: 1979931676}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 1.8974999
   m_Range: 4
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -382582,7 +382582,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1979931676}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071065, y: -0, z: -0, w: 0.70710707}
   m_LocalPosition: {x: -17.4, y: 3, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -395677,7 +395677,7 @@ GameObject:
   - component: {fileID: 2029261816}
   - component: {fileID: 2029261817}
   m_Layer: 0
-  m_Name: Lampu ruangan 40
+  m_Name: Lampu berkap 40
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -395692,12 +395692,12 @@ Light:
   m_GameObject: {fileID: 2029261815}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.8862745, b: 0.72156864, a: 1}
   m_Intensity: 3.1625001
   m_Range: 5
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.802082
+  m_SpotAngle: 165
+  m_InnerSpotAngle: 70
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -395785,7 +395785,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2029261815}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.70710725, y: 0.0000010039852, z: -0, w: 0.7071063}
   m_LocalPosition: {x: 8.3, y: 2.8183267, z: 6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
