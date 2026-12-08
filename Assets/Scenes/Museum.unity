@@ -175088,6 +175088,10 @@ PrefabInstance:
       propertyPath: m_ReceiveGI
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: -3864053745000478661, guid: 9e23cd99a6a90094c9f9deef08118e7e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c7e2215260aa7453e9372a20988f5aca, type: 2}
     - target: {fileID: -3776660157957323144, guid: 9e23cd99a6a90094c9f9deef08118e7e, type: 3}
       propertyPath: m_ReceiveGI
       value: 2
@@ -175112,6 +175116,10 @@ PrefabInstance:
       propertyPath: m_ReceiveGI
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: -2896020516260419955, guid: 9e23cd99a6a90094c9f9deef08118e7e, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: a46948740755f4bb5864d069f2183431, type: 2}
     - target: {fileID: -2878570139857103396, guid: 9e23cd99a6a90094c9f9deef08118e7e, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 85
