@@ -13,6 +13,8 @@ public sealed partial class MuseumGame : MonoBehaviour
     public Texture2D quizMap, secretImage;
     public AudioClip[] music, sounds;
     public Font uiFont;
+    [Tooltip("When the scene has permanent interior lights (MuseumInteriorLights), skip the runtime pool of the 8 nearest lamps")]
+    public bool useSceneInteriorLights;
 
     /// <summary>Raised with (exhibit id, focus point) when an exhibit is recorded or a painting is found.</summary>
     public event Action<string, Vector3> ItemInspected;
@@ -76,7 +78,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         if (!GameObject.Find("Museum Visitors"))
             MuseumVisitorNPC.CreateVisitorsGroup(world);
         ApplyWalkCamera(0);
-        UpdateLights(lampPool, data, player);
+        if (!useSceneInteriorLights) UpdateLights(lampPool, data, player);
         started = Time.realtimeSinceStartup;
         Notice("Quest: Beli tiket di loket", 5);
     }
@@ -338,7 +340,7 @@ public sealed partial class MuseumGame : MonoBehaviour
             direction.y = 0;
             if (direction.sqrMagnitude > .01f) clerk.rotation = Quaternion.LookRotation(-direction);
         }
-        UpdateLights(lampPool,data,transform.position);
+        if (!useSceneInteriorLights) UpdateLights(lampPool,data,transform.position);
         UpdateEffects(dt);
     }
 

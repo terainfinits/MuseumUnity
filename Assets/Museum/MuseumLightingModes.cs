@@ -17,6 +17,8 @@ using UnityEngine.Rendering;
 /// - Reflection probes: reflections are pre-baked data, so each probe has one cubemap baked
 ///   in day lighting and one baked in night lighting; the probe swaps cubemaps mid-transition.
 /// - Emissive lamp/window materials: runtime clones, so the material assets are never changed.
+/// - Indirect (bounced) light: baked into Adaptive Probe Volumes twice, once per lighting scenario
+///   ("Sore" and "Malam"); URP blends the two scenarios with the same factor at runtime.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class MuseumLightingModes : MonoBehaviour
@@ -73,6 +75,10 @@ public sealed class MuseumLightingModes : MonoBehaviour
         nightLights = 1f,
         reflectionIntensity = 0.7f
     };
+
+    [Header("Adaptive Probe Volume lighting scenarios (baked GI)")]
+    public string dayScenario = "Sore";
+    public string nightScenario = "Malam";
 
     [Header("Behaviour")]
     public float transitionSeconds = 2.5f;
@@ -167,6 +173,7 @@ public sealed class MuseumLightingModes : MonoBehaviour
         }
 
         if (nightVolume) nightVolume.weight = s;
+        BlendProbeScenarios(s);
 
         SetEmission(lampMats, lampBase, Mathf.Lerp(a.lampEmission, b.lampEmission, s));
         SetEmission(windowMats, windowBase, Mathf.Lerp(a.windowEmission, b.windowEmission, s));
@@ -186,6 +193,15 @@ public sealed class MuseumLightingModes : MonoBehaviour
         }
 
         DynamicGI.UpdateEnvironment();
+    }
+
+    void BlendProbeScenarios(float s)
+    {
+        var apv = ProbeReferenceVolume.instance;
+        if (!apv.isInitialized || string.IsNullOrEmpty(dayScenario) || string.IsNullOrEmpty(nightScenario)) return;
+        if (apv.currentBakingSet == null || !System.Linq.Enumerable.Contains(apv.currentBakingSet.lightingScenarios, nightScenario)) return;
+        if (apv.lightingScenario != dayScenario) apv.lightingScenario = dayScenario;
+        apv.BlendLightingScenario(s > 0.001f ? nightScenario : null, s);
     }
 
     void CullNightLights()
