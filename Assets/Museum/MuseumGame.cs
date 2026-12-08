@@ -176,7 +176,18 @@ public sealed partial class MuseumGame : MonoBehaviour
     }
 
     bool Blocked(Vector3 point) => data.colliders.Any(box =>
-        (box.mode == 0 || box.mode == (doorOpen ? 2 : 1)) && box.Contains(point,.3f));
+        (box.mode == 0 || box.mode == (doorOpen ? 2 : 1)) && box.Contains(point,.3f))
+        || HitsObstacle(point);
+
+    // Environment props (benches, lamps, fence, trees, bushes) use real Unity colliders on the
+    // "Obstacle" layer. The player body is a capsule from 0.4 m above the ground (so kerbs can be
+    // stepped over and low props jumped) up to just below eye height. point = eye position.
+    static readonly int ObstacleMask = 1 << 8;
+    const float BodyRadius = 0.28f;
+    static bool HitsObstacle(Vector3 point) => Physics.CheckCapsule(
+        new Vector3(point.x, point.y - 1.6f + 0.4f + BodyRadius, point.z),
+        new Vector3(point.x, point.y - 0.3f, point.z),
+        BodyRadius, ObstacleMask, QueryTriggerInteraction.Ignore);
     bool Near(Vector3 point, float radius) =>
         (new Vector2(point.x-player.x,point.z-player.z)).sqrMagnitude < radius * radius;
     bool OverUI() => EventSystem.current && EventSystem.current.IsPointerOverGameObject();
