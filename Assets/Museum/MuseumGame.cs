@@ -26,6 +26,7 @@ public sealed partial class MuseumGame : MonoBehaviour
     public bool IsInspecting => mode == Mode.EnterInspect || mode == Mode.Inspect;
     public bool IsMenuOpen => mode == Mode.Pause || mode == Mode.Complete || mode == Mode.Secret;
     public Vector3 InspectFocus => focus;
+    public Vector3 PlayerPosition => player;
     MuseumData data;
     Camera eyes;
     Transform lampPool, clerk;
@@ -159,14 +160,17 @@ public sealed partial class MuseumGame : MonoBehaviour
         SetHover(target);
         bool nearTicket = Near(MuseumData.Position(data.talk), 1.8f);
         bool nearSecret = secretUnlocked && Near(new Vector3(4.2f,0,10.4f), 1.6f);
+        var usable = !nearTicket && !nearSecret && !hover ? MuseumInteractable.Nearest(player, transform.forward) : null;
         Prompt(nearTicket ? "E  Bicara dengan petugas loket" :
             nearSecret ? "E  Periksa prasasti yang bercahaya" :
-            hover ? "E / Klik  " + (exhibitById[hover.id].kuis && !scores.ContainsKey(hover.id) ? "Kuis: tebak asal " : "Periksa ") + exhibitById[hover.id].nama : "");
+            hover ? "E / Klik  " + (exhibitById[hover.id].kuis && !scores.ContainsKey(hover.id) ? "Kuis: tebak asal " : "Periksa ") + exhibitById[hover.id].nama :
+            usable ? usable.PromptText : "");
         if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
         {
             if (nearTicket) Talk();
             else if (nearSecret) OpenSecret();
             else if (hover) BeginInspect(hover);
+            else if (usable) usable.Interact();
         }
         if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
         {
