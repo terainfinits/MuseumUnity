@@ -180,7 +180,7 @@ public sealed class MuseumLightingModes : MonoBehaviour
 
         float lampLevel = Mathf.Lerp(a.nightLights, b.nightLights, s);
         for (int i = 0; i < nightLights.Length; i++)
-            if (nightLights[i]) nightLights[i].intensity = nightLightBase[i] * lampLevel;
+            if (nightLights[i]) nightLights[i].intensity = nightLightBase[i] * lampLevel * SwitchLevel(i);
         CullNightLights();
 
         bool wantNight = t >= 0.5f;
@@ -212,6 +212,33 @@ public sealed class MuseumLightingModes : MonoBehaviour
         float max = nightLightCullDistance * nightLightCullDistance;
         foreach (var l in nightLights)
             if (l) l.enabled = anyOn && (l.transform.position - p).sqrMagnitude < max;
+        for (int i = 0; i < nightLights.Length; i++)
+            if (nightLights[i] && SwitchLevel(i) <= 0.001f) nightLights[i].enabled = false;
+    }
+
+    // Lamps the player switched off (MuseumLampSwitch) stay off in the night scenario.
+    MuseumLampSwitch[] switches;
+    float SwitchLevel(int i)
+    {
+        if (switches == null || switches.Length != nightLights.Length)
+        {
+            switches = new MuseumLampSwitch[nightLights.Length];
+            foreach (var s in FindObjectsByType<MuseumLampSwitch>(FindObjectsInactive.Include))
+                for (int j = 0; j < nightLights.Length; j++) if (s.lampLight == nightLights[j]) switches[j] = s;
+        }
+        return switches[i] ? switches[i].Level : 1f;
+    }
+
+    /// <summary>Called by a lamp switch while it flickers so the night light follows it.</summary>
+    public void RefreshLamp(Light l)
+    {
+        for (int i = 0; i < nightLights.Length; i++)
+        {
+            if (nightLights[i] != l) continue;
+            float lampLevel = Mathf.Lerp(day.nightLights, night.nightLights, Blend * Blend * (3f - 2f * Blend));
+            l.intensity = nightLightBase[i] * lampLevel * SwitchLevel(i);
+        }
+        CullNightLights();
     }
 
     static Material[] CloneMaterials(Renderer[] renderers, out Color[] baseEmission)

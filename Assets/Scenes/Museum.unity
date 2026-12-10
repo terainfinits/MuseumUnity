@@ -6838,6 +6838,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 43303624}
+  - component: {fileID: 43303625}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -6863,6 +6864,25 @@ Transform:
   - {fileID: 1453090349}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &43303625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43303623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 261137043}
+  lampLight: {fileID: 1877531691}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &44066626
 GameObject:
   m_ObjectHideFlags: 0
@@ -7766,6 +7786,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 49460708}
+  - component: {fileID: 49460709}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -7791,6 +7812,25 @@ Transform:
   - {fileID: 1567697273}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &49460709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49460707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 147469303}
+  lampLight: {fileID: 279515128}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &49817343
 GameObject:
   m_ObjectHideFlags: 0
@@ -43744,6 +43784,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 221187923}
+  - component: {fileID: 221187924}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -43771,6 +43812,25 @@ Transform:
   - {fileID: 567451316}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &221187924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221187922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 567451317}
+  lampLight: {fileID: 1331685878}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &221660759
 GameObject:
   m_ObjectHideFlags: 0
@@ -72413,6 +72473,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 361069513}
+  - component: {fileID: 361069514}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -72438,6 +72499,25 @@ Transform:
   - {fileID: 696944065}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &361069514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361069512}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 44889215}
+  lampLight: {fileID: 1815028515}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &361819825
 GameObject:
   m_ObjectHideFlags: 0
@@ -81723,6 +81803,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 399684114}
+  - component: {fileID: 399684115}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -81750,6 +81831,25 @@ Transform:
   - {fileID: 287255540}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &399684115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399684113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 287255541}
+  lampLight: {fileID: 502493899}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &400916554
 GameObject:
   m_ObjectHideFlags: 0
@@ -83219,6 +83319,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 409926248}
+  - component: {fileID: 409926249}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -83246,6 +83347,25 @@ Transform:
   - {fileID: 1347279334}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &409926249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409926247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1347279335}
+  lampLight: {fileID: 957883873}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &410936067
 GameObject:
   m_ObjectHideFlags: 0
@@ -90460,6 +90580,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 446877313}
+  - component: {fileID: 446877314}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -90487,6 +90608,25 @@ Transform:
   - {fileID: 11341122}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &446877314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 446877312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 11341123}
+  lampLight: {fileID: 1217058397}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &447371793
 GameObject:
   m_ObjectHideFlags: 0
@@ -94347,6 +94487,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 465893324}
+  - component: {fileID: 465893325}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -94372,6 +94513,25 @@ Transform:
   - {fileID: 178288912}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &465893325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465893323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 1830903525}
+  lampLight: {fileID: 339550961}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &466473407
 GameObject:
   m_ObjectHideFlags: 0
@@ -121077,6 +121237,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 603273601}
+  - component: {fileID: 603273602}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -121104,6 +121265,25 @@ Transform:
   - {fileID: 1691217953}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &603273602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603273600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1691217954}
+  lampLight: {fileID: 1137598268}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!21 &603697267
 Material:
   serializedVersion: 8
@@ -187713,6 +187893,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 961486000}
+  - component: {fileID: 961486001}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -187738,6 +187919,25 @@ Transform:
   - {fileID: 517374710}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &961486001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961485999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 964716470}
+  lampLight: {fileID: 1815149940}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &961800889
 GameObject:
   m_ObjectHideFlags: 0
@@ -229285,6 +229485,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1181946548}
+  - component: {fileID: 1181946549}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -229310,6 +229511,25 @@ Transform:
   - {fileID: 321183834}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1181946549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1181946547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 690198608}
+  lampLight: {fileID: 268743947}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1182634242
 GameObject:
   m_ObjectHideFlags: 0
@@ -234830,6 +235050,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1205569804}
+  - component: {fileID: 1205569805}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -234857,6 +235078,25 @@ Transform:
   - {fileID: 1855683844}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1205569805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205569803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1855683845}
+  lampLight: {fileID: 1554486390}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1206263856
 GameObject:
   m_ObjectHideFlags: 0
@@ -235384,6 +235624,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1210607209}
+  - component: {fileID: 1210607210}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -235411,6 +235652,25 @@ Transform:
   - {fileID: 879859320}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1210607210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210607208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 879859321}
+  lampLight: {fileID: 1453179382}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1210649096
 GameObject:
   m_ObjectHideFlags: 0
@@ -277429,6 +277689,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1400642340}
+  - component: {fileID: 1400642341}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -277456,6 +277717,25 @@ Transform:
   - {fileID: 1475464596}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1400642341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400642339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1475464597}
+  lampLight: {fileID: 345373618}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1400671021
 GameObject:
   m_ObjectHideFlags: 0
@@ -285011,6 +285291,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1440156301}
+  - component: {fileID: 1440156302}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -285038,6 +285319,25 @@ Transform:
   - {fileID: 1131738678}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1440156302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440156300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1131738679}
+  lampLight: {fileID: 1612973683}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1440501004
 GameObject:
   m_ObjectHideFlags: 0
@@ -294323,6 +294623,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1484029650}
+  - component: {fileID: 1484029651}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -294350,6 +294651,25 @@ Transform:
   - {fileID: 1887079939}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1484029651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484029649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1887079940}
+  lampLight: {fileID: 1225038567}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1485538313
 GameObject:
   m_ObjectHideFlags: 0
@@ -298036,6 +298356,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1501408859}
+  - component: {fileID: 1501408860}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -298061,6 +298382,25 @@ Transform:
   - {fileID: 1937150796}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1501408860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501408858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 1280145294}
+  lampLight: {fileID: 750124590}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1502081292
 GameObject:
   m_ObjectHideFlags: 0
@@ -299044,6 +299384,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1508766434}
+  - component: {fileID: 1508766435}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -299071,6 +299412,25 @@ Transform:
   - {fileID: 839495283}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1508766435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508766433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 839495284}
+  lampLight: {fileID: 2098686220}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1509033042
 GameObject:
   m_ObjectHideFlags: 0
@@ -323849,6 +324209,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1643325873}
+  - component: {fileID: 1643325874}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -323876,6 +324237,25 @@ Transform:
   - {fileID: 547850513}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1643325874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1643325872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 547850514}
+  lampLight: {fileID: 1522016498}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1645123559
 GameObject:
   m_ObjectHideFlags: 0
@@ -325379,6 +325759,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1652321201}
+  - component: {fileID: 1652321202}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -325406,6 +325787,25 @@ Transform:
   - {fileID: 566984556}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1652321202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652321200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 566984557}
+  lampLight: {fileID: 144609860}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1652349656
 GameObject:
   m_ObjectHideFlags: 0
@@ -327082,6 +327482,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1661405393}
+  - component: {fileID: 1661405394}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -327107,6 +327508,25 @@ Transform:
   - {fileID: 312843710}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1661405394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1661405392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 1964248910}
+  lampLight: {fileID: 1358863385}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1662385616
 GameObject:
   m_ObjectHideFlags: 0
@@ -347058,6 +347478,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1786774832}
+  - component: {fileID: 1786774833}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -347085,6 +347506,25 @@ Transform:
   - {fileID: 1483208971}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1786774833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786774831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1483208972}
+  lampLight: {fileID: 2141538914}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &1787723549
 GameObject:
   m_ObjectHideFlags: 0
@@ -391527,6 +391967,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2011512587}
+  - component: {fileID: 2011512588}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -391554,6 +391995,25 @@ Transform:
   - {fileID: 1615307985}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2011512588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011512586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 1615307986}
+  lampLight: {fileID: 1411005280}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &2011762880
 GameObject:
   m_ObjectHideFlags: 0
@@ -400905,6 +401365,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2034900755}
+  - component: {fileID: 2034900756}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -400932,6 +401393,25 @@ Transform:
   - {fileID: 159094395}
   m_Father: {fileID: 1358595531}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2034900756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034900754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.8
+  glowRenderers:
+  - {fileID: 159094396}
+  lampLight: {fileID: 1193280720}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &2036246708
 GameObject:
   m_ObjectHideFlags: 0
@@ -401053,6 +401533,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2036412923}
+  - component: {fileID: 2036412924}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -401078,6 +401559,25 @@ Transform:
   - {fileID: 1750878270}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2036412924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2036412922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 221660761}
+  lampLight: {fileID: 1355115881}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &2038946904
 GameObject:
   m_ObjectHideFlags: 0
@@ -413004,6 +413504,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2107624030}
+  - component: {fileID: 2107624031}
   m_Layer: 0
   m_Name: BollardLamp
   m_TagString: Untagged
@@ -413029,6 +413530,25 @@ Transform:
   - {fileID: 931948992}
   m_Father: {fileID: 1642629566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2107624031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2107624029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e6251f58daa4c24b812edc6467a3b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumLampSwitch
+  range: 1.6
+  glowRenderers:
+  - {fileID: 1031983607}
+  lampLight: {fileID: 1627617318}
+  clickSound: {fileID: 8300000, guid: 86720f0dea321a74fa1f292e4bfe9098, type: 3}
+  startOn: 1
+  flickerTime: 0.9
 --- !u!1 &2107900078
 GameObject:
   m_ObjectHideFlags: 0
