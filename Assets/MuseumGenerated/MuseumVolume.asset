@@ -53,6 +53,8 @@ MonoBehaviour:
   - {fileID: 5144861905698135525}
   - {fileID: -3105666812591698584}
   - {fileID: 7691357972504054579}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!114 &5144861905698135525
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -118,16 +120,16 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1.05
+    m_Value: 1.15
   intensity:
     m_OverrideState: 1
-    m_Value: 0.36
+    m_Value: 0.28
   scatter:
     m_OverrideState: 1
-    m_Value: 0.62
+    m_Value: 0.68
   clamp:
     m_OverrideState: 1
-    m_Value: 10
+    m_Value: 12
   tint:
     m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
