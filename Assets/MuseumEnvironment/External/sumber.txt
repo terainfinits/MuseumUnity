@@ -13,3 +13,7 @@ asphalt | Asphalt012 (CC0) | https://ambientcg.com/a/Asphalt012
 concrete | Concrete034 (CC0) | https://ambientcg.com/a/Concrete034
 ceiling | Plaster006 (CC0) | https://ambientcg.com/a/Plaster006
 velvet | Fabric030 (CC0) | https://ambientcg.com/a/Fabric030
+model_bench | Wooden Picnic Table (CC0) | https://polyhaven.com/a/wooden_picnic_table
+model_lamp | Street Lamp 01 (CC0) | https://polyhaven.com/a/street_lamp_01
+model_trash_bin | Barrel 02 (CC0) | https://polyhaven.com/a/Barrel_02
+model_potted_plant | Potted Plant 01 (CC0) | https://polyhaven.com/a/potted_plant_01
