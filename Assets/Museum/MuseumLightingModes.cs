@@ -54,6 +54,10 @@ public sealed class MuseumLightingModes : MonoBehaviour
     public Texture[] dayProbeTextures;
     public Texture[] nightProbeTextures;
 
+    [Header("HDRI Skyboxes")]
+    public Material daySkybox;
+    public Material nightSkybox;
+
     [Header("Presets")]
     public Preset day = new Preset();
     public Preset night = new Preset
@@ -96,7 +100,7 @@ public sealed class MuseumLightingModes : MonoBehaviour
     float[] nightLightBase;
     Material[] lampMats, windowMats;
     Color[] lampBase, windowBase;
-    Material skyMat;
+    Material skyMat, daySkyMat, nightSkyMat;
     bool probesShowNight;
     float cullTimer;
     Transform viewer;
@@ -105,7 +109,9 @@ public sealed class MuseumLightingModes : MonoBehaviour
     {
         lampMats = CloneMaterials(lampRenderers, out lampBase);
         windowMats = CloneMaterials(windowRenderers, out windowBase);
-        if (RenderSettings.skybox)
+        if (daySkybox) daySkyMat = new Material(daySkybox) { name = daySkybox.name + " (runtime)" };
+        if (nightSkybox) nightSkyMat = new Material(nightSkybox) { name = nightSkybox.name + " (runtime)" };
+        if (!daySkyMat && RenderSettings.skybox)
         {
             skyMat = new Material(RenderSettings.skybox) { name = RenderSettings.skybox.name + " (runtime)" };
             RenderSettings.skybox = skyMat;
@@ -166,7 +172,21 @@ public sealed class MuseumLightingModes : MonoBehaviour
         RenderSettings.fogColor = Color.Lerp(a.fogColor, b.fogColor, s);
         RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, s);
         RenderSettings.reflectionIntensity = Mathf.Lerp(a.reflectionIntensity, b.reflectionIntensity, s);
-        if (skyMat)
+        if (daySkyMat && nightSkyMat)
+        {
+            bool useNightSky = s >= 0.5f;
+            var activeSky = useNightSky ? nightSkyMat : daySkyMat;
+            if (RenderSettings.skybox != activeSky) RenderSettings.skybox = activeSky;
+            // Ease exposure down cleanly through dusk midpoint (s=0.5) for a seamless HDRI swap
+            float halfFade = useNightSky ? (s - 0.5f) * 2f : (0.5f - s) * 2f;
+            float targetExp = useNightSky ? b.skyExposure : a.skyExposure;
+            float exp = Mathf.Lerp(Mathf.Min(0.18f, targetExp), targetExp, halfFade);
+            Color targetTint = useNightSky ? b.skyTint : a.skyTint;
+            Color duskTint = new Color(0.28f, 0.25f, 0.36f);
+            if (activeSky.HasProperty("_Tint")) activeSky.SetColor("_Tint", Color.Lerp(duskTint, targetTint, halfFade));
+            if (activeSky.HasProperty("_Exposure")) activeSky.SetFloat("_Exposure", exp);
+        }
+        else if (skyMat)
         {
             if (skyMat.HasProperty("_Tint")) skyMat.SetColor("_Tint", Color.Lerp(a.skyTint, b.skyTint, s));
             if (skyMat.HasProperty("_Exposure")) skyMat.SetFloat("_Exposure", Mathf.Lerp(a.skyExposure, b.skyExposure, s));
@@ -269,6 +289,8 @@ public sealed class MuseumLightingModes : MonoBehaviour
     void OnDestroy()
     {
         if (skyMat) Destroy(skyMat);
+        if (daySkyMat) Destroy(daySkyMat);
+        if (nightSkyMat) Destroy(nightSkyMat);
         if (lampMats != null) foreach (var m in lampMats) if (m) Destroy(m);
         if (windowMats != null) foreach (var m in windowMats) if (m) Destroy(m);
     }
