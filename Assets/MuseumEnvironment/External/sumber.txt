@@ -1,0 +1,15 @@
+plaster_in | Plaster001 (CC0) | https://ambientcg.com/a/Plaster001
+plaster_out | Plaster003 (CC0) | https://ambientcg.com/a/Plaster003
+wood_floor | WoodFloor041 (CC0) | https://ambientcg.com/a/WoodFloor041
+tiles | Tiles074 (CC0) | https://ambientcg.com/a/Tiles074
+roof_tiles | RoofingTiles006 (CC0) | https://ambientcg.com/a/RoofingTiles006
+wood_dark | Wood049 (CC0) | https://ambientcg.com/a/Wood049
+hdri_sore | kloofendal_48d_partly_cloudy_puresky (CC0) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+hdri_malam | dikhololo_night (CC0) | https://polyhaven.com/a/dikhololo_night
+hdri_malam | kloppenheim_02_puresky (CC0) | https://polyhaven.com/a/kloppenheim_02_puresky
+paving | PavingStones070 (CC0) | https://ambientcg.com/a/PavingStones070
+grass | Grass001 (CC0) | https://ambientcg.com/a/Grass001
+asphalt | Asphalt012 (CC0) | https://ambientcg.com/a/Asphalt012
+concrete | Concrete034 (CC0) | https://ambientcg.com/a/Concrete034
+ceiling | Plaster006 (CC0) | https://ambientcg.com/a/Plaster006
+velvet | Fabric030 (CC0) | https://ambientcg.com/a/Fabric030
