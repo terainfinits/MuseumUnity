@@ -49,14 +49,24 @@ public sealed partial class MuseumGame : MonoBehaviour
     float finishDelay, secretHint, paintingHint;
     float started, finished = -1;
     bool doorOpen, ticket, announced, secretUnlocked, secretSeen, quizOpen, quizAnswered;
-    Vector2? pressStart;
     Vector2 pointer;
     readonly List<Action> dialogActions = new();
     MuseumAvatar avatar;
-    bool thirdPerson = true;
+    bool thirdPerson;
     float currentCamDistance = 2.9f;
     const float ThirdPersonDistance = 2.9f;
     const float ThirdPersonMinDistance = 0.55f;
+
+    // FPS camera controls, settings, and subtle head bob
+    const float BaseMouseSensitivity = 0.16f;
+    float mouseSensitivity = 1f;
+    bool invertY;
+    bool headBobEnabled = true;
+    int lookSkipFrames;
+    float bobPhase, bobBlend, landingDip, landingVel;
+    Vector3 headBobOffset;
+    float headBobRoll;
+    bool wasGrounded = true;
 
     void Start()
     {
@@ -74,6 +84,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         inspectLight.range = 5;
         inspectLight.enabled = false;
         glow = new MaterialPropertyBlock();
+        LoadControlSettings();
         BuildUI();
         var lighting = FindAnyObjectByType<MuseumLightingModes>();
         if (lighting) lighting.Changed += night => Notice(night ? "Suasana malam" : "Suasana sore", 2f);
@@ -86,7 +97,29 @@ public sealed partial class MuseumGame : MonoBehaviour
         ApplyWalkCamera(0);
         if (!useSceneInteriorLights) UpdateLights(lampPool, data, player);
         started = Time.realtimeSinceStartup;
+        SetCursorLocked(true);
+        UpdateCrosshair(false, 0f);
         Notice("Quest: Beli tiket di loket", 5);
+    }
+
+    void LoadControlSettings()
+    {
+        mouseSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("Museum.MouseSensitivity", 1f), 0.25f, 2.5f);
+        invertY = PlayerPrefs.GetInt("Museum.InvertY", 0) != 0;
+        headBobEnabled = PlayerPrefs.GetInt("Museum.HeadBob", 1) != 0;
+    }
+
+    void OnDisable()
+    {
+        SetCursorLocked(false);
+        PlayerPrefs.Save();
+    }
+
+    void SetCursorLocked(bool locked)
+    {
+        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !locked;
+        if (locked) lookSkipFrames = 2;
     }
 
     Transform Find(string objectName) =>
@@ -124,6 +157,8 @@ public sealed partial class MuseumGame : MonoBehaviour
             if (keyboard.vKey.wasPressedThisFrame)
             {
                 thirdPerson = !thirdPerson;
+                pitch = thirdPerson ? Mathf.Clamp(pitch, -50f, 65f) : Mathf.Clamp(pitch, -75f, 75f);
+                if (thirdPerson) { bobBlend = 0f; headBobOffset = Vector3.zero; headBobRoll = 0f; }
                 Notice(thirdPerson ? "Kamera: Orang Ketiga (V)" : "Kamera: Orang Pertama (V)", 2);
             }
             float side = Axis(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed,
@@ -142,26 +177,51 @@ public sealed partial class MuseumGame : MonoBehaviour
         if (player.y < 1.6f) { player.y = 1.6f; velocity = 0; }
         player.x = Mathf.Clamp(player.x,data.yard.minX+.5f,data.yard.maxX-.5f);
         player.z = Mathf.Clamp(player.z,-data.yard.maxZ+.5f,-data.yard.minZ-.5f);
+        bool nowGrounded = player.y <= 1.60001f;
         Footstep(before, grounded, lastVertical, dt);
-        avatar?.UpdatePose(player, player - before, player.y <= 1.60001f, running, yaw, dt);
+        avatar?.UpdatePose(player, player - before, nowGrounded, running, yaw, dt);
+        UpdateHeadBob(before, nowGrounded, lastVertical, running, dt);
 
+        bool locked = Cursor.lockState == CursorLockMode.Locked;
+        bool consumedClick = false;
         if (mouse != null)
         {
-            if (mouse.leftButton.wasPressedThisFrame && !OverUI()) pressStart = pointer;
-            if (mouse.leftButton.isPressed && pressStart.HasValue)
+            if (!locked)
             {
-                var delta = mouse.delta.ReadValue() * (.003f * Mathf.Rad2Deg);
-                yaw += delta.x;
-                pitch = Mathf.Clamp(pitch - delta.y,-60,60);
+                if (mouse.leftButton.wasPressedThisFrame && !OverUI())
+                {
+                    SetCursorLocked(true);
+                    locked = true;
+                    consumedClick = true;
+                }
+            }
+            else if (lookSkipFrames > 0)
+            {
+                lookSkipFrames--;
+            }
+            else
+            {
+                var rawDelta = Vector2.ClampMagnitude(mouse.delta.ReadValue(), 120f);
+                float scale = BaseMouseSensitivity * mouseSensitivity;
+                yaw += rawDelta.x * scale;
+                float ySign = invertY ? 1f : -1f;
+                float minPitch = thirdPerson ? -50f : -75f;
+                float maxPitch = thirdPerson ? 65f : 75f;
+                pitch = Mathf.Clamp(pitch + rawDelta.y * scale * ySign, minPitch, maxPitch);
             }
         }
+
         ApplyWalkCamera(dt);
-        var target = mouse != null && !OverUI() ? MouseTarget() : null;
+        var target = (locked || !OverUI()) ? AimTarget(locked) : null;
         SetHover(target);
         bool nearTicket = Near(MuseumData.Position(data.talk), 1.8f);
         bool nearSecret = secretUnlocked && Near(new Vector3(4.2f,0,10.4f), 1.6f);
         var usable = !nearTicket && !nearSecret && !hover ? MuseumInteractable.Nearest(player, transform.forward) : null;
-        Prompt(nearTicket ? "E  Bicara dengan petugas loket" :
+        bool canInteract = nearTicket || nearSecret || hover != null || usable != null;
+        UpdateCrosshair(canInteract, dt);
+
+        Prompt(!locked ? "Klik layar untuk mengunci kamera · Esc untuk menu" :
+            nearTicket ? "E  Bicara dengan petugas loket" :
             nearSecret ? "E  Periksa prasasti yang bercahaya" :
             hover ? "E / Klik  " + (exhibitById[hover.id].kuis && !scores.ContainsKey(hover.id) ? "Kuis: tebak asal " : "Periksa ") + exhibitById[hover.id].nama :
             usable ? usable.PromptText : "");
@@ -172,12 +232,48 @@ public sealed partial class MuseumGame : MonoBehaviour
             else if (hover) BeginInspect(hover);
             else if (usable) usable.Interact();
         }
-        if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
+        if (mouse != null && locked && !consumedClick && mouse.leftButton.wasPressedThisFrame && mode == Mode.Walk && hover)
+            BeginInspect(hover);
+    }
+
+    void UpdateHeadBob(Vector3 before, bool nowGrounded, float lastVertical, bool running, float dt)
+    {
+        if (!wasGrounded && nowGrounded && lastVertical < -1.5f)
+            landingVel = Mathf.Clamp(lastVertical * 0.085f, -0.52f, -0.1f);
+        wasGrounded = nowGrounded;
+
+        landingVel += (-landingDip * 85f - landingVel * 14f) * dt;
+        landingDip = Mathf.Clamp(landingDip + landingVel * dt, -0.07f, 0.015f);
+        if (Mathf.Abs(landingDip) < 0.0005f && Mathf.Abs(landingVel) < 0.001f) { landingDip = 0f; landingVel = 0f; }
+
+        float horizDist = Vector2.Distance(new Vector2(before.x, before.z), new Vector2(player.x, player.z));
+        float horizSpeed = dt > 0.0001f ? horizDist / dt : 0f;
+        bool shouldBob = headBobEnabled && !thirdPerson && nowGrounded && horizSpeed > 0.15f;
+        bobBlend = Mathf.Lerp(bobBlend, shouldBob ? 1f : 0f, Mathf.Min(1f, dt * 10f));
+        if (shouldBob)
         {
-            if (mode == Mode.Walk && hover && pressStart.HasValue && Vector2.Distance(pressStart.Value,pointer) < 5)
-                BeginInspect(hover);
-            pressStart = null;
+            float stride = running ? 1.95f : 1.45f;
+            bobPhase += (horizDist / stride) * Mathf.PI;
         }
+        else if (bobBlend < 0.01f)
+        {
+            bobPhase = 0f;
+        }
+
+        if (!headBobEnabled || thirdPerson)
+        {
+            headBobOffset = Vector3.zero;
+            headBobRoll = 0f;
+            return;
+        }
+
+        float ampY = running ? 0.030f : 0.017f;
+        float ampX = running ? 0.014f : 0.008f;
+        float ampRoll = running ? 0.38f : 0.20f;
+        float bobY = -Mathf.Cos(bobPhase * 2f) * ampY * bobBlend + landingDip;
+        float bobX = Mathf.Sin(bobPhase) * ampX * bobBlend;
+        headBobOffset = new Vector3(bobX, bobY, 0f);
+        headBobRoll = Mathf.Sin(bobPhase) * ampRoll * bobBlend;
     }
 
     static float Axis(bool plus, bool minus) => (plus ? 1 : 0) - (minus ? 1 : 0);
@@ -206,9 +302,9 @@ public sealed partial class MuseumGame : MonoBehaviour
         (new Vector2(point.x-player.x,point.z-player.z)).sqrMagnitude < radius * radius;
     bool OverUI() => EventSystem.current && EventSystem.current.IsPointerOverGameObject();
 
-    MuseumTarget MouseTarget()
+    MuseumTarget AimTarget(bool useCenter)
     {
-        var ray = eyes.ScreenPointToRay(pointer);
+        var ray = useCenter ? eyes.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)) : eyes.ScreenPointToRay(pointer);
         float maxRange = thirdPerson ? 3.5f + currentCamDistance : 3.5f;
         if (!Physics.Raycast(ray, out var hit, maxRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
             return null;
@@ -219,14 +315,16 @@ public sealed partial class MuseumGame : MonoBehaviour
 
     void ApplyWalkCamera(float dt)
     {
-        var camRot = Quaternion.Euler(pitch, yaw, 0);
         if (!thirdPerson)
         {
             currentCamDistance = 0f;
-            transform.SetPositionAndRotation(player, camRot);
+            var fpRot = Quaternion.Euler(pitch, yaw, headBobRoll);
+            var fpPos = player + Quaternion.Euler(0f, yaw, 0f) * headBobOffset;
+            transform.SetPositionAndRotation(fpPos, fpRot);
             avatar?.SetVisible(false);
             return;
         }
+        var camRot = Quaternion.Euler(pitch, yaw, 0);
 
         var pivot = player + camRot * new Vector3(0.32f, 0.14f, 0f);
         var backDir = camRot * Vector3.back;
@@ -277,10 +375,19 @@ public sealed partial class MuseumGame : MonoBehaviour
 
     void ShowMode(Mode next)
     {
-        pressStart = null;
         Prompt("");
         SetHover(null);
+        if (next != Mode.Walk)
+        {
+            bobBlend = 0f;
+            headBobOffset = Vector3.zero;
+            headBobRoll = 0f;
+            landingDip = 0f;
+            landingVel = 0f;
+        }
         mode = next;
+        SetCursorLocked(next == Mode.Walk);
+        UpdateCrosshairVisibility();
     }
 
     void UpdateRoom(float dt)
@@ -434,7 +541,7 @@ public sealed partial class MuseumGame : MonoBehaviour
                     eyes.ResetProjectionMatrix();
                     inspectLight.enabled = false;
                     item = null;
-                    mode = Mode.Walk;
+                    ShowMode(Mode.Walk);
                     avatar?.SetVisible(thirdPerson);
                 }
             }
