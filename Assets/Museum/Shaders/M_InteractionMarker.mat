@@ -51,16 +51,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _PulseMax: 1.6
-    - _PulseMin: 0.35
-    - _PulseSpeed: 2.4
+    - _PulseMax: 1.05
+    - _PulseMin: 0.45
+    - _PulseSpeed: 1.35
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _RimPower: 2.5
-    - _RimStrength: 1
+    - _RimPower: 3.2
+    - _RimStrength: 0.65
     - _Smoothness: 0.8
     m_Colors:
-    - _BaseColor: {r: 0.15999997, g: 0.11999995, b: 0.06999998, a: 1}
-    - _EmissionColor: {r: 1.7, g: 0.714, b: 0.136, a: 1.7}
+    - _BaseColor: {r: 0.26, g: 0.21, b: 0.13, a: 1}
+    - _EmissionColor: {r: 0.95, g: 0.72, b: 0.34, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

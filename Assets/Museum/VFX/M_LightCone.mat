@@ -51,16 +51,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DepthFade: 0.5
-    - _EdgeSoftness: 0.9
-    - _Intensity: 0.35
-    - _LengthFalloff: 0.8
-    - _NearFade: 1.2
-    - _NoiseScale: 7
-    - _NoiseSpeed: 0.12
+    - _DepthFade: 0.85
+    - _EdgeSoftness: 2.2
+    - _Intensity: 0.16
+    - _LengthFalloff: 1.55
+    - _NearFade: 1.8
+    - _NoiseScale: 5.5
+    - _NoiseSpeed: 0.06
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _Color: {r: 1.4, g: 1.148, b: 0.812, a: 1.4}
+    - _Color: {r: 1.05, g: 0.88, b: 0.62, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
