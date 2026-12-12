@@ -26,16 +26,16 @@ MonoBehaviour:
   settings:
     m_Version: 1
     dilationSettings:
-      enableDilation: 0
-      dilationDistance: 0
-      dilationValidityThreshold: 0
-      dilationIterations: 0
-      squaredDistWeighting: 0
+      enableDilation: 1
+      dilationDistance: 1
+      dilationValidityThreshold: 0.25
+      dilationIterations: 2
+      squaredDistWeighting: 1
     virtualOffsetSettings:
-      useVirtualOffset: 0
+      useVirtualOffset: 1
       validityThreshold: 0.25
-      outOfGeoOffset: 0
-      searchMultiplier: 0
+      outOfGeoOffset: 0.01
+      searchMultiplier: 0.2
       rayOriginBias: -0.001
       collisionMask:
         serializedVersion: 2
@@ -366,25 +366,25 @@ MonoBehaviour:
   cellSupportDataAsset:
     m_AssetGUID: 2068aebb25ae24068951fbb196dcf508
     m_StreamableAssetPath: APVStreamingAssets/942ad2f89e7ab40a5b2a2cf857c066d0/2068aebb25ae24068951fbb196dcf508.bytes
-    m_ElementSize: 163840
+    m_ElementSize: 262144
     m_StreamableCellDescs:
       m_Keys: 0000000009000000030000000c000000010000000a000000040000000d000000i
       m_Values:
       - offset: 0
         elementCount: 2
-      - offset: 327680
+      - offset: 524288
         elementCount: 2
-      - offset: 655360
+      - offset: 1048576
         elementCount: 2
-      - offset: 983040
+      - offset: 1572864
         elementCount: 3
-      - offset: 1474560
+      - offset: 2359296
         elementCount: 2
-      - offset: 1802240
+      - offset: 2883584
         elementCount: 2
-      - offset: 2129920
+      - offset: 3407872
         elementCount: 2
-      - offset: 2457600
+      - offset: 3932160
         elementCount: 3
     m_Asset: {fileID: 4900000, guid: 2068aebb25ae24068951fbb196dcf508, type: 3}
   chunkSizeInBricks: 128
@@ -418,8 +418,8 @@ MonoBehaviour:
   supportValidityChunkSize: 32768
   supportTouchupChunkSize: 32768
   supportLayerMaskChunkSize: 0
-  supportOffsetsChunkSize: 0
-  supportDataChunkSize: 163840
+  supportOffsetsChunkSize: 98304
+  supportDataChunkSize: 262144
   lightingScenario: Sore
   version: 2
   freezePlacement: 0
