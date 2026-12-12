@@ -15,12 +15,16 @@ public sealed class MuseumExhibitSpotlights : MonoBehaviour
     public float nightConeIntensity = 0.45f;
     public float daySpotMultiplier = 1f;
     public float nightSpotMultiplier = 1.25f;
+    [Tooltip("Disable exhibit spotlights & cones farther than this from the camera")]
+    public float cullDistance = 18f;
 
     static readonly int IntensityId = Shader.PropertyToID("_Intensity");
     MuseumLightingModes lighting;
     MaterialPropertyBlock block;
     float[] baseSpot;
     float lastBlend = -1f;
+    Transform viewer;
+    float cullTimer;
 
     void Start()
     {
@@ -28,10 +32,24 @@ public sealed class MuseumExhibitSpotlights : MonoBehaviour
         block = new MaterialPropertyBlock();
         baseSpot = new float[spots.Length];
         for (int i = 0; i < spots.Length; i++) baseSpot[i] = spots[i] ? spots[i].intensity : 0f;
+        var cam = Camera.main ? Camera.main : FindAnyObjectByType<Camera>();
+        viewer = cam ? cam.transform : transform;
     }
 
     void Update()
     {
+        cullTimer -= Time.deltaTime;
+        if (cullTimer <= 0f && viewer && cullDistance > 0f)
+        {
+            cullTimer = 0.2f;
+            float cullSq = cullDistance * cullDistance;
+            var p = viewer.position;
+            for (int i = 0; i < spots.Length; i++)
+                if (spots[i]) spots[i].enabled = (spots[i].transform.position - p).sqrMagnitude <= cullSq;
+            for (int i = 0; i < cones.Length; i++)
+                if (cones[i]) cones[i].enabled = (cones[i].transform.position - p).sqrMagnitude <= cullSq;
+        }
+
         float b = lighting ? lighting.Blend : 0f;
         if (Mathf.Abs(b - lastBlend) < 0.002f) return;
         lastBlend = b;
