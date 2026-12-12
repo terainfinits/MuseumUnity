@@ -13,6 +13,8 @@ public sealed class MuseumInteriorLights : MonoBehaviour
     public int shadowedLights = 2;
     [Range(0, 1)] public float shadowStrength = 0.85f;
     public float refreshInterval = 0.2f;
+    [Tooltip("Interior lights farther than this from the camera are disabled (APV still holds their indirect bounce)")]
+    public float cullDistance = 20f;
 
     Transform viewer;
     float timer;
@@ -48,9 +50,14 @@ public sealed class MuseumInteriorLights : MonoBehaviour
                 }
             }
         }
+        float cullSq = cullDistance > 0f ? cullDistance * cullDistance : float.MaxValue;
         for (int i = 0; i < lights.Length; i++)
         {
             if (!lights[i]) continue;
+            float d = (lights[i].transform.position - p).sqrMagnitude;
+            bool inRange = d <= cullSq;
+            if (lights[i].enabled != inRange) lights[i].enabled = inRange;
+            if (!inRange) { lights[i].shadows = LightShadows.None; continue; }
             bool shadowed = false;
             for (int j = 0; j < k; j++) if (nearest[j] == i) { shadowed = true; break; }
             lights[i].shadows = shadowed ? LightShadows.Soft : LightShadows.None;

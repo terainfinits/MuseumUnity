@@ -9,7 +9,12 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
     public float walkSpeed = 1.25f;
     public float pauseDuration = 3.2f;
 
+    static readonly int SpeedHash = Animator.StringToHash("Speed");
+    static readonly int GroundedHash = Animator.StringToHash("Grounded");
+    static readonly int SeatedHash = Animator.StringToHash("Seated");
+
     MuseumCharacterRig rig;
+    Animator humanoidAnimator;
     int waypointIndex;
     float pauseTimer;
     bool initialized;
@@ -23,14 +28,26 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
     {
         if (initialized) return;
         initialized = true;
-        rig = GetComponentInChildren<MuseumCharacterRig>(true);
-        if (rig) rig.BindExistingRig();
-        else rig = MuseumCharacterRig.Create(transform, "VisitorRig", appearance);
+        humanoidAnimator = GetComponentInChildren<Animator>(true);
+        if (humanoidAnimator != null)
+        {
+            humanoidAnimator.applyRootMotion = false;
+            humanoidAnimator.SetBool(GroundedHash, true);
+            humanoidAnimator.SetBool(SeatedHash, seated);
+            humanoidAnimator.SetFloat(SpeedHash, 0f);
+            humanoidAnimator.Play(seated ? "SittingIdle" : "Locomotion", 0, Random.value);
+        }
+        else
+        {
+            rig = GetComponentInChildren<MuseumCharacterRig>(true);
+            if (rig) rig.BindExistingRig();
+            else rig = MuseumCharacterRig.Create(transform, "VisitorRig", appearance);
+        }
 
         if (seated)
         {
             transform.rotation = Quaternion.Euler(0, seatedYaw, 0);
-            rig.AnimateSeated(0.016f);
+            if (rig) rig.AnimateSeated(0.016f);
         }
         else if (waypoints != null && waypoints.Length > 0)
         {
@@ -45,6 +62,22 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
         }
     }
 
+    void AnimateState(float speed, float dt)
+    {
+        if (humanoidAnimator != null)
+        {
+            humanoidAnimator.SetBool(GroundedHash, true);
+            humanoidAnimator.SetBool(SeatedHash, seated);
+            float normSpeed = seated || speed < 0.08f ? 0f : 0.5f;
+            humanoidAnimator.SetFloat(SpeedHash, normSpeed, 0.14f, Mathf.Max(dt, 0.001f));
+        }
+        else if (rig != null)
+        {
+            if (seated) rig.AnimateSeated(dt);
+            else rig.AnimateLocomotion(speed, false, true, dt);
+        }
+    }
+
     void Update()
     {
         if (!initialized) Initialize();
@@ -53,20 +86,20 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
 
         if (seated)
         {
-            rig.AnimateSeated(dt);
+            AnimateState(0f, dt);
             return;
         }
 
         if (waypoints == null || waypoints.Length < 2)
         {
-            rig.AnimateLocomotion(0f, false, true, dt);
+            AnimateState(0f, dt);
             return;
         }
 
         if (pauseTimer > 0f)
         {
             pauseTimer -= dt;
-            rig.AnimateLocomotion(0f, false, true, dt);
+            AnimateState(0f, dt);
             return;
         }
 
@@ -79,7 +112,7 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
         {
             waypointIndex = (waypointIndex + 1) % waypoints.Length;
             pauseTimer = pauseDuration + Random.Range(-0.8f, 1.4f);
-            rig.AnimateLocomotion(0f, false, true, dt);
+            AnimateState(0f, dt);
             return;
         }
 
@@ -88,7 +121,7 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
         transform.position += dir * step;
         Quaternion targetRot = Quaternion.LookRotation(dir, Vector3.up);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Mathf.Min(1f, dt * 6f));
-        rig.AnimateLocomotion(walkSpeed, false, true, dt);
+        AnimateState(walkSpeed, dt);
     }
 
     public static GameObject CreateVisitorsGroup(Transform parent)
