@@ -9,9 +9,16 @@ using UnityEngine.UI;
 
 public sealed partial class MuseumGame
 {
-    static readonly Color Paper = new Color32(230,226,214,255);
+    static readonly Color Paper = new Color32(236,232,223,255);
+    static readonly Color MutedPaper = new Color32(194,186,170,255);
     static readonly Color Gold = new Color32(232,201,122,255);
-    static readonly Color PanelColor = new Color32(27,31,42,248);
+    static readonly Color GoldBorder = new Color32(214,182,108,110);
+    static readonly Color PanelColor = new Color32(18,22,30,242);
+    static readonly Color CardSurface = new Color32(24,29,39,245);
+    static readonly Color ButtonNormal = new Color32(46,50,60,255);
+    static readonly Color ButtonHover = new Color32(68,72,82,255);
+    static readonly Color ButtonPress = new Color32(36,40,48,255);
+    Font titleFont, bodyFont;
     static readonly string[] Guide =
     {
         "Selamat sore, selamat datang di Museum Interaktif 3D! Saya Bima, petugas loket hari ini. Sebelum masuk, saya jelaskan sebentar, ya.",
@@ -49,20 +56,44 @@ public sealed partial class MuseumGame
         scaler.referenceResolution = new Vector2(1600,900);
         scaler.matchWidthOrHeight = .5f;
         if (!uiFont) uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        ResolveMuseumFonts();
         var root = (RectTransform)canvas.transform;
-        toast = Box(root,"Pencapaian",new Vector2(.5f,.91f),new Vector2(750,56),Vector2.zero,PanelColor,false);
-        toastText = Label(toast,"",20,Gold,TextAnchor.MiddleCenter);
+        toast = Box(root,"Pencapaian",new Vector2(.5f,.915f),new Vector2(760,54),Vector2.zero,PanelColor,false,true);
+        toastText = Label(toast,"",18,Gold,TextAnchor.MiddleCenter,false);
         toast.gameObject.SetActive(false);
-        roomCard = Box(root,"Ruang",new Vector2(.5f,.78f),new Vector2(800,110),Vector2.zero,PanelColor,false);
-        roomText = Label(roomCard,"",21,Paper,TextAnchor.MiddleCenter);
+        roomCard = Box(root,"Ruang",new Vector2(.5f,.80f),new Vector2(760,126),Vector2.zero,PanelColor,false,true);
+        roomText = Label(roomCard,"",16,Paper,TextAnchor.MiddleCenter,false);
+        roomText.lineSpacing = 1.24f;
+        roomText.rectTransform.offsetMin = new Vector2(24,10);
+        roomText.rectTransform.offsetMax = new Vector2(-24,-10);
         roomCard.gameObject.SetActive(false);
-        prompt = Box(root,"Interaksi",new Vector2(.5f,.1f),new Vector2(700,46),Vector2.zero,PanelColor,false);
-        promptText = Label(prompt,"",19,Paper,TextAnchor.MiddleCenter);
+        prompt = Box(root,"Interaksi",new Vector2(.5f,.095f),new Vector2(620,46),Vector2.zero,PanelColor,false,true);
+        promptText = Label(prompt,"",17,Paper,TextAnchor.MiddleCenter,false);
         prompt.gameObject.SetActive(false);
-        overlay = Box(root,"Performa",new Vector2(0,1),new Vector2(370,44),new Vector2(195,-34),PanelColor,false);
-        overlayText = Label(overlay,"",16,Paper,TextAnchor.MiddleCenter);
+        overlay = Box(root,"Performa",new Vector2(0,1),new Vector2(370,42),new Vector2(195,-32),PanelColor,false,true);
+        overlayText = Label(overlay,"",14,MutedPaper,TextAnchor.MiddleCenter,false);
         overlay.gameObject.SetActive(false);
         BuildCrosshair(root);
+    }
+
+    void ResolveMuseumFonts()
+    {
+        try
+        {
+            var installed = Font.GetOSInstalledFontNames();
+            if (installed != null && installed.Length > 0)
+            {
+                string[] serifPref = { "Georgia", "Palatino", "Cambria", "Times New Roman" };
+                string[] sansPref = { "Inter", "Avenir Next", "Segoe UI", "Helvetica Neue", "Arial" };
+                var serifAvail = serifPref.Where(f => Array.IndexOf(installed, f) >= 0).ToArray();
+                var sansAvail = sansPref.Where(f => Array.IndexOf(installed, f) >= 0).ToArray();
+                if (serifAvail.Length > 0) titleFont = Font.CreateDynamicFontFromOSFont(serifAvail, 24);
+                if (sansAvail.Length > 0) bodyFont = Font.CreateDynamicFontFromOSFont(sansAvail, 18);
+            }
+        }
+        catch { }
+        if (!titleFont) titleFont = uiFont;
+        if (!bodyFont) bodyFont = uiFont;
     }
 
     void BuildCrosshair(RectTransform root)
@@ -148,43 +179,58 @@ public sealed partial class MuseumGame
         return rect;
     }
 
-    RectTransform Box(Transform parent,string objectName,Vector2 anchor,Vector2 size,Vector2 offset,Color color,bool blocks = true)
+    RectTransform Box(Transform parent,string objectName,Vector2 anchor,Vector2 size,Vector2 offset,Color color,bool blocks = true,bool bordered = false)
     {
         var rect = Rect(parent,objectName,anchor,size,offset);
         var image = rect.gameObject.AddComponent<Image>();
         image.color = color;
         image.raycastTarget = blocks;
+        if (bordered)
+        {
+            var outline = rect.gameObject.AddComponent<Outline>();
+            outline.effectColor = GoldBorder;
+            outline.effectDistance = new Vector2(1.2f,-1.2f);
+        }
         return rect;
     }
 
-    Text Label(RectTransform parent,string text,int size,Color color,TextAnchor alignment = TextAnchor.UpperLeft)
+    Text Label(RectTransform parent,string text,int size,Color color,TextAnchor alignment = TextAnchor.UpperLeft,bool useTitleFont = false)
     {
         var rect = Rect(parent,"Teks",new Vector2(.5f,.5f),Vector2.zero,Vector2.zero);
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
-        rect.offsetMin = new Vector2(12,5);
-        rect.offsetMax = new Vector2(-12,-5);
+        rect.offsetMin = new Vector2(16,6);
+        rect.offsetMax = new Vector2(-16,-6);
         var label = rect.gameObject.AddComponent<Text>();
-        label.font = uiFont;
+        label.font = useTitleFont ? (titleFont ? titleFont : uiFont) : (bodyFont ? bodyFont : uiFont);
         label.fontSize = size;
         label.color = color;
         label.text = text;
         label.alignment = alignment;
+        label.supportRichText = true;
+        label.lineSpacing = 1.22f;
         label.raycastTarget = false;
         return label;
     }
 
-    Text Line(string text,float y,float height,int size,Color color)
+    Text Line(string text,float y,float height,int size,Color color,bool useTitleFont = false)
     {
-        return Label(Rect(modal,"Baris",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-28,height),new Vector2(0,-y-height/2)),text,size,color);
+        return Label(Rect(modal,"Baris",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-32,height),new Vector2(0,-y-height/2)),text,size,color,TextAnchor.UpperLeft,useTitleFont);
     }
 
     Button MakeButton(string title,Vector2 offset,float width,Action callback,Transform parent = null)
     {
-        var rect = Box(parent?parent:modal,title,new Vector2(.5f,0),new Vector2(width,43),offset,new Color32(67,65,61,255));
+        var rect = Box(parent?parent:modal,title,new Vector2(.5f,0),new Vector2(width,43),offset,ButtonNormal,true,true);
         var button = rect.gameObject.AddComponent<Button>();
+        var cb = button.colors;
+        cb.normalColor = Color.white;
+        cb.highlightedColor = new Color(1.28f,1.24f,1.15f,1f);
+        cb.pressedColor = new Color(.82f,.82f,.82f,1f);
+        cb.selectedColor = cb.highlightedColor;
+        cb.disabledColor = new Color(.55f,.55f,.55f,.55f);
+        button.colors = cb;
         button.onClick.AddListener(() => { if (callback != null) callback(); });
-        Label(rect,title,17,Paper,TextAnchor.MiddleCenter);
+        Label(rect,title,16,Paper,TextAnchor.MiddleCenter);
         return button;
     }
 
@@ -203,8 +249,8 @@ public sealed partial class MuseumGame
 
     void RoomBanner(MuseumData.RoomInfo room)
     {
-        roomText.text = room.title + " · " + room.subtitle + "\n" + room.description;
-        roomUntil = Time.unscaledTime+5.5f;
+        roomText.text = $"<size=23><color=#E8C97A><b>{room.title}</b></color></size>   <size=14><color=#BFA97A>{room.subtitle}</color></size>\n<size=15>{room.description}</size>";
+        roomUntil = Time.unscaledTime+5.8f;
         roomCard.gameObject.SetActive(true);
     }
 
@@ -217,9 +263,11 @@ public sealed partial class MuseumGame
     void Panel(string title,float width,float height,bool side = false)
     {
         ClearPanel();
-        modal = Box(canvas.transform,title,side?new Vector2(.805f,.5f):new Vector2(.5f,.5f),
-            new Vector2(width,height),Vector2.zero,PanelColor);
-        Line(title,10,48,25,Gold);
+        modal = Box(canvas.transform,title,side?new Vector2(.80f,.5f):new Vector2(.5f,.5f),
+            new Vector2(width,height),Vector2.zero,PanelColor,true,true);
+        var titleLabel = Line(title,14,44,24,Gold,true);
+        titleLabel.alignment = TextAnchor.MiddleLeft;
+        Box(modal,"GarisJudul",new Vector2(.5f,1),new Vector2(width-48,1.5f),new Vector2(0,-62),GoldBorder,false);
     }
 
     void CheckQuest()
@@ -256,14 +304,15 @@ public sealed partial class MuseumGame
 
     void RenderDialog((string label,Action action)[] choices)
     {
-        Panel("Mas Bima · Petugas Loket",750,262);
-        Line(dialogPages[dialogIndex],64,118,21,Paper);
+        Panel("Mas Bima · Petugas Loket",740,268);
+        var body = Line(dialogPages[dialogIndex],72,120,18,Paper);
+        body.lineSpacing = 1.3f;
         if (dialogIndex == dialogPages.Length-1 && choices != null)
         {
             for (int index = 0; index < choices.Length; index++)
-                MakeButton(choices[index].label,new Vector2(index == 0 ? -103 : 103,42),188,choices[index].action);
+                MakeButton(choices[index].label,new Vector2(index == 0 ? -103 : 103,40),188,choices[index].action);
         }
-        else MakeButton(dialogIndex < dialogPages.Length-1 ? "Lanjut" : "Tutup",new Vector2(0,42),175,AdvanceDialog);
+        else MakeButton(dialogIndex < dialogPages.Length-1 ? "Lanjut" : "Tutup",new Vector2(0,40),175,AdvanceDialog);
         PlaySound("blip",.5f);
     }
 
@@ -300,26 +349,34 @@ public sealed partial class MuseumGame
     void ShowInspection()
     {
         quizOpen = false;
-        Panel(item.nama,565,663,true);
-        var contents = string.Join("\n",new[] { item.asal,item.periode,item.bahan,item.seniman }.Where(value => !string.IsNullOrWhiteSpace(value))) +
-            "\n\n" + item.deskripsi;
-        if (item.sumber?.Length > 0) contents += "\n\nSumber\n" + string.Join("\n",item.sumber);
-        ScrollText(contents,65,468);
+        Panel(item.nama,560,670,true);
+        var meta = new System.Collections.Generic.List<string>();
+        if (!string.IsNullOrWhiteSpace(item.asal)) meta.Add($"<color=#C6B180>Asal</color>  {item.asal}");
+        if (!string.IsNullOrWhiteSpace(item.periode) && item.periode != "—") meta.Add($"<color=#C6B180>Periode</color>  {item.periode}");
+        if (!string.IsNullOrWhiteSpace(item.bahan)) meta.Add($"<color=#C6B180>Bahan</color>  {item.bahan}");
+        if (!string.IsNullOrWhiteSpace(item.seniman)) meta.Add($"<color=#C6B180>Seniman</color>  {item.seniman}");
+        var contents = (meta.Count > 0 ? string.Join("\n", meta) + "\n\n" : "") + item.deskripsi;
+        if (item.sumber?.Length > 0) contents += "\n\n<size=13><color=#9E9688>Sumber\n" + string.Join("\n",item.sumber) + "</color></size>";
+        ScrollText(contents,74,458);
         inspectionProgress = Line(item.sekunder ? "Koleksi pendukung" :
-            inspected.Contains(item.id) ? "Koleksi tercatat" : "Mengamati · 0%",541,39,17,Gold);
-        MakeButton("Kembali · Esc",new Vector2(0,39),220,ExitInspect);
+            inspected.Contains(item.id) ? "Koleksi tercatat" : "Mengamati · 0%",542,38,16,Gold);
+        MakeButton("Kembali · Esc",new Vector2(0,38),220,ExitInspect);
         roomCard.gameObject.SetActive(false);
     }
 
     void ScrollText(string contents,float top,float height)
     {
-        var scroll = Box(modal,"Informasi",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-30,height),
-            new Vector2(0,-top-height/2),new Color32(25,28,37,255));
+        var scroll = Box(modal,"Informasi",new Vector2(.5f,1),new Vector2(modal.sizeDelta.x-40,height),
+            new Vector2(0,-top-height/2),CardSurface,true,false);
         scroll.gameObject.AddComponent<RectMask2D>();
         var bounds = Rect(scroll,"Isi",new Vector2(.5f,1),new Vector2(scroll.sizeDelta.x, height),Vector2.zero);
         bounds.pivot = new Vector2(.5f,1);
-        var info = Label(bounds,contents,18,Paper);
-        bounds.sizeDelta = new Vector2(scroll.sizeDelta.x,Mathf.Max(height,info.preferredHeight+25));
+        var info = Label(bounds,contents,16,Paper);
+        info.lineSpacing = 1.32f;
+        info.rectTransform.offsetMin = new Vector2(18,14);
+        info.rectTransform.offsetMax = new Vector2(-18,-14);
+        Canvas.ForceUpdateCanvases();
+        bounds.sizeDelta = new Vector2(scroll.sizeDelta.x,Mathf.Max(height,info.preferredHeight+40));
         var component = scroll.gameObject.AddComponent<ScrollRect>();
         component.viewport = scroll;
         component.content = bounds;
@@ -488,17 +545,18 @@ public sealed partial class MuseumGame
         ShowMode(Mode.Pause);
         restartArmed = false;
         Panel("Museum dijeda",860,820);
-        var status = $"Quest\n{(ticket?"✓":"○")} Beli tiket     {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
-            $"Ruang {rooms.Count}/8     Koleksi {inspected.Count}/17     Kuis {scores.Count}/3     Lukisan {paintings.Count}/18\n\n" +
-            string.Join("    ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"✓ ":"○ ")+room.info.title)) +
-            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat   V  Kamera\n" +
-            "Gerak mouse  Menoleh   E / Klik kiri  Interaksi   L  Sore/Malam   Esc  Jeda\n" +
+        var status = $"<color=#E8C97A><b>Progres Kunjungan</b></color>\n{(ticket?"✓":"○")} Beli tiket     {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
+            $"Ruang {rooms.Count}/8     Koleksi {inspected.Count}/17     Kuis {scores.Count}/3     Lukisan {paintings.Count}/18\n" +
+            string.Join("   ·   ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"<color=#E8C97A>✓</color> ":"○ ")+room.info.title)) +
+            "\n\n<color=#E8C97A><b>Kontrol</b></color>\nWASD / Panah  Jalan    ·    Shift  Lari    ·    Spasi  Lompat    ·    V  Kamera\n" +
+            "Gerak mouse  Menoleh    ·    E / Klik kiri  Interaksi    ·    L  Sore/Malam    ·    Esc  Jeda\n" +
             "Inspeksi: seret untuk orbit, roda mouse untuk zoom";
-        Line(status,58,245,17,Paper);
+        var statusLabel = Line(status,70,235,15,Paper);
+        statusLabel.lineSpacing = 1.3f;
 
-        Line("Audio · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),308,38,18,Gold);
-        Line(data.musicCredit,340,32,13,Paper);
-        var volumeLabel = Line($"Volume · {Mathf.RoundToInt(volume*100)}%",368,36,16,Paper);
+        Line("Audio · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),310,36,17,Gold,true);
+        Line(data.musicCredit,342,32,13,MutedPaper);
+        var volumeLabel = Line($"Volume · {Mathf.RoundToInt(volume*100)}%",368,36,15,Paper);
         MakeSlider("Volume",400,585,0f,1f,volume,value =>
         {
             volume = value;
@@ -520,8 +578,8 @@ public sealed partial class MuseumGame
             PlayerPrefs.SetInt("Museum.SfxMuted",sfxMuted?1:0);
         });
 
-        Line("Kontrol Kamera",510,38,18,Gold);
-        var sensLabel = Line($"Sensitivitas mouse · {mouseSensitivity:0.00}×",544,36,16,Paper);
+        Line("Kontrol Kamera",510,38,17,Gold,true);
+        var sensLabel = Line($"Sensitivitas mouse · {mouseSensitivity:0.00}×",544,36,15,Paper);
         MakeSlider("Sensitivitas",224,585,0.25f,2.5f,mouseSensitivity,value =>
         {
             mouseSensitivity = value;
