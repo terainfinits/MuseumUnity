@@ -15,15 +15,17 @@ public sealed partial class MuseumGame
     static readonly string[] Guide =
     {
         "Selamat sore, selamat datang di Museum Interaktif 3D! Saya Bima, petugas loket hari ini. Sebelum masuk, saya jelaskan sebentar, ya.",
-        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat, V mengganti kamera, L mengganti suasana sore/malam. Tahan klik kiri lalu geser mouse untuk melihat sekeliling.",
+        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat, V mengganti kamera, L mengganti suasana sore/malam. Gerakkan mouse langsung untuk melihat sekeliling.",
         "Ada delapan ruang yang bisa ditemukan, mulai dari kain tradisional, alat musik, sampai senjata pusaka. Ruang Pusaka ada di bagian paling dalam, di balik Aula.",
-        "Koleksi yang bisa diperiksa akan bercahaya saat kursormu mengarah ke sana. Tekan E atau klik, lalu amati beberapa detik sampai koleksinya tercatat.",
+        "Arahkan titik tengah layar ke koleksi hingga bercahaya. Tekan E atau klik kiri, lalu amati beberapa detik sampai koleksinya tercatat.",
         "Beberapa koleksi punya kuis tebak asal. Tebak daerah asalnya di peta sambil mengamati bendanya. Tidak wajib, tapi skornya lumayan untuk dipamerkan.",
         "Kunjunganmu selesai setelah semua ruang dijelajahi dan semua koleksi diperiksa. Tekan Esc untuk melihat progres atau kontrol."
     };
     Canvas canvas;
-    RectTransform modal, toast, roomCard, prompt, overlay, mapArea;
+    RectTransform modal, toast, roomCard, prompt, overlay, mapArea, crosshairRoot;
     RawImage mapImage;
+    Image crosshairDot, crosshairShadow, crosshairRing;
+    float crosshairFocus;
     Text toastText, roomText, promptText, overlayText, inspectionProgress, quizStatus, answerLabel;
     RectTransform guessPin, truthPin, pinLine;
     Button answerButton;
@@ -60,6 +62,80 @@ public sealed partial class MuseumGame
         overlay = Box(root,"Performa",new Vector2(0,1),new Vector2(370,44),new Vector2(195,-34),PanelColor,false);
         overlayText = Label(overlay,"",16,Paper,TextAnchor.MiddleCenter);
         overlay.gameObject.SetActive(false);
+        BuildCrosshair(root);
+    }
+
+    void BuildCrosshair(RectTransform root)
+    {
+        crosshairRoot = Rect(root,"Crosshair",new Vector2(.5f,.5f),new Vector2(36,36),Vector2.zero);
+        var dotSprite = CircleSprite(32,0f,.84f);
+        var ringSprite = CircleSprite(64,.75f,.94f);
+
+        var shadowRect = Rect(crosshairRoot,"Shadow",new Vector2(.5f,.5f),new Vector2(12,12),Vector2.zero);
+        crosshairShadow = shadowRect.gameObject.AddComponent<Image>();
+        crosshairShadow.sprite = dotSprite;
+        crosshairShadow.color = new Color(0f,0f,0f,.52f);
+        crosshairShadow.raycastTarget = false;
+
+        var dotRect = Rect(crosshairRoot,"Dot",new Vector2(.5f,.5f),new Vector2(7,7),Vector2.zero);
+        crosshairDot = dotRect.gameObject.AddComponent<Image>();
+        crosshairDot.sprite = dotSprite;
+        crosshairDot.color = new Color(.96f,.95f,.92f,.9f);
+        crosshairDot.raycastTarget = false;
+
+        var ringRect = Rect(crosshairRoot,"Ring",new Vector2(.5f,.5f),new Vector2(26,26),Vector2.zero);
+        crosshairRing = ringRect.gameObject.AddComponent<Image>();
+        crosshairRing.sprite = ringSprite;
+        crosshairRing.color = new Color(Gold.r,Gold.g,Gold.b,0f);
+        crosshairRing.raycastTarget = false;
+    }
+
+    static Sprite CircleSprite(int size,float innerRadius,float outerRadius)
+    {
+        var tex = new Texture2D(size,size,TextureFormat.RGBA32,false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[size*size];
+        float feather = 2.2f/size;
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float dx = (x+.5f)/size*2f-1f;
+            float dy = (y+.5f)/size*2f-1f;
+            float r = Mathf.Sqrt(dx*dx+dy*dy);
+            float outer = 1f-Mathf.SmoothStep(outerRadius-feather,outerRadius+feather,r);
+            float inner = innerRadius > 0f ? Mathf.SmoothStep(innerRadius-feather,innerRadius+feather,r) : 1f;
+            pixels[y*size+x] = new Color(1f,1f,1f,outer*inner);
+        }
+        tex.SetPixels(pixels);
+        tex.Apply();
+        return Sprite.Create(tex,new Rect(0,0,size,size),new Vector2(.5f,.5f),size);
+    }
+
+    void UpdateCrosshairVisibility()
+    {
+        if (!crosshairRoot) return;
+        bool visible = mode == Mode.Walk && Cursor.lockState == CursorLockMode.Locked;
+        if (crosshairRoot.gameObject.activeSelf != visible)
+            crosshairRoot.gameObject.SetActive(visible);
+        if (!visible) crosshairFocus = 0f;
+    }
+
+    void UpdateCrosshair(bool interactive,float dt)
+    {
+        UpdateCrosshairVisibility();
+        if (!crosshairRoot || !crosshairRoot.gameObject.activeSelf) return;
+        float target = interactive ? 1f : 0f;
+        crosshairFocus = dt > 0f ? Mathf.Lerp(crosshairFocus,target,Mathf.Min(1f,dt*12f)) : target;
+
+        float dotScale = Mathf.Lerp(1f,1.28f,crosshairFocus);
+        crosshairDot.rectTransform.localScale = Vector3.one*dotScale;
+        crosshairShadow.rectTransform.localScale = Vector3.one*dotScale;
+        var dotColor = Color.Lerp(Paper,Gold,crosshairFocus);
+        dotColor.a = Mathf.Lerp(.78f,.98f,crosshairFocus);
+        crosshairDot.color = dotColor;
+
+        crosshairRing.rectTransform.localScale = Vector3.one*Mathf.Lerp(.76f,1f,crosshairFocus);
+        crosshairRing.color = new Color(Gold.r,Gold.g,Gold.b,crosshairFocus*.8f);
     }
 
     RectTransform Rect(Transform parent,string objectName,Vector2 anchor,Vector2 size,Vector2 offset)
@@ -388,46 +464,92 @@ public sealed partial class MuseumGame
         CheckQuest();
     }
 
+    Slider MakeSlider(string objectName,float bottomY,float width,float min,float max,float value,Action<float> onChanged)
+    {
+        var track = Box(modal,objectName,new Vector2(.5f,0),new Vector2(width,10),new Vector2(0,bottomY),new Color32(79,75,69,255));
+        var fillArea = Rect(track,"IsiArea",new Vector2(.5f,.5f),Vector2.zero,Vector2.zero);
+        fillArea.anchorMin = Vector2.zero;
+        fillArea.anchorMax = Vector2.one;
+        var fill = Box(fillArea,"Isi",new Vector2(0,.5f),Vector2.zero,Vector2.zero,new Color32(186,156,88,255),false);
+        var handle = Box(track,"Penggeser",new Vector2(.5f,.5f),new Vector2(22,26),Vector2.zero,Gold);
+        var slider = track.gameObject.AddComponent<Slider>();
+        slider.fillRect = fill;
+        slider.handleRect = handle;
+        slider.targetGraphic = handle.GetComponent<Image>();
+        slider.minValue = min;
+        slider.maxValue = max;
+        slider.value = value;
+        slider.onValueChanged.AddListener(v => onChanged?.Invoke(v));
+        return slider;
+    }
+
     void ShowPause()
     {
         ShowMode(Mode.Pause);
         restartArmed = false;
-        Panel("Museum dijeda",820,750);
-        var status = $"Quest\n{(ticket?"✓":"○")} Beli tiket   {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
-            $"Ruang {rooms.Count}/8   Koleksi {inspected.Count}/17   Kuis {scores.Count}/3   Lukisan {paintings.Count}/18\n\n" +
-            string.Join("     ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"✓ ":"○ ")+room.info.title)) +
-            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat   V  Kamera\nTahan klik kiri  Menoleh   E / Klik  Interaksi   L  Sore/Malam\nInspeksi: seret untuk orbit, roda mouse untuk zoom";
-        Line(status,65,275,20,Paper);
-        Line("Musik · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),369,44,19,Gold);
-        Line(data.musicCredit,413,32,14,Paper);
-        var range = Box(modal,"Volume",new Vector2(.5f,0),new Vector2(585,12),new Vector2(0,301),new Color32(79,75,69,255));
-        var handle = Box(range,"Penggeser",new Vector2(.5f,.5f),new Vector2(23,27),Vector2.zero,Gold);
-        var slider = range.gameObject.AddComponent<Slider>();
-        slider.handleRect = handle;
-        slider.targetGraphic = handle.GetComponent<Image>();
-        slider.value = volume;
-        slider.onValueChanged.AddListener(value => { volume = value; PlayerPrefs.SetFloat("Museum.Volume",value); });
-        var musicToggle = MakeButton(musicMuted?"Musik: mati":"Musik: aktif",new Vector2(-139,237),220,null);
+        Panel("Museum dijeda",860,820);
+        var status = $"Quest\n{(ticket?"✓":"○")} Beli tiket     {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
+            $"Ruang {rooms.Count}/8     Koleksi {inspected.Count}/17     Kuis {scores.Count}/3     Lukisan {paintings.Count}/18\n\n" +
+            string.Join("    ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"✓ ":"○ ")+room.info.title)) +
+            "\n\nWASD / Panah  Jalan   Shift  Lari   Spasi  Lompat   V  Kamera\n" +
+            "Gerak mouse  Menoleh   E / Klik kiri  Interaksi   L  Sore/Malam   Esc  Jeda\n" +
+            "Inspeksi: seret untuk orbit, roda mouse untuk zoom";
+        Line(status,58,245,17,Paper);
+
+        Line("Audio · " + (musicSource.isPlaying ? data.tracks[musicIndex].judul : "Belum diputar"),308,38,18,Gold);
+        Line(data.musicCredit,340,32,13,Paper);
+        var volumeLabel = Line($"Volume · {Mathf.RoundToInt(volume*100)}%",368,36,16,Paper);
+        MakeSlider("Volume",400,585,0f,1f,volume,value =>
+        {
+            volume = value;
+            volumeLabel.text = $"Volume · {Mathf.RoundToInt(value*100)}%";
+            PlayerPrefs.SetFloat("Museum.Volume",value);
+        });
+        var musicToggle = MakeButton(musicMuted?"Musik: mati":"Musik: aktif",new Vector2(-139,346),220,null);
         musicToggle.onClick.AddListener(() =>
         {
             musicMuted = !musicMuted;
             musicToggle.GetComponentInChildren<Text>().text = musicMuted?"Musik: mati":"Musik: aktif";
             PlayerPrefs.SetInt("Museum.MusicMuted",musicMuted?1:0);
         });
-        var effectToggle = MakeButton(sfxMuted?"Efek: mati":"Efek: aktif",new Vector2(139,237),220,null);
+        var effectToggle = MakeButton(sfxMuted?"Efek: mati":"Efek: aktif",new Vector2(139,346),220,null);
         effectToggle.onClick.AddListener(() =>
         {
             sfxMuted = !sfxMuted;
             effectToggle.GetComponentInChildren<Text>().text = sfxMuted?"Efek: mati":"Efek: aktif";
             PlayerPrefs.SetInt("Museum.SfxMuted",sfxMuted?1:0);
         });
-        var restart = MakeButton("Mulai ulang",new Vector2(-137,63),230,null);
+
+        Line("Kontrol Kamera",510,38,18,Gold);
+        var sensLabel = Line($"Sensitivitas mouse · {mouseSensitivity:0.00}×",544,36,16,Paper);
+        MakeSlider("Sensitivitas",224,585,0.25f,2.5f,mouseSensitivity,value =>
+        {
+            mouseSensitivity = value;
+            sensLabel.text = $"Sensitivitas mouse · {value:0.00}×";
+            PlayerPrefs.SetFloat("Museum.MouseSensitivity",value);
+        });
+        var invertToggle = MakeButton(invertY?"Invert Y: aktif":"Invert Y: mati",new Vector2(-139,170),220,null);
+        invertToggle.onClick.AddListener(() =>
+        {
+            invertY = !invertY;
+            invertToggle.GetComponentInChildren<Text>().text = invertY?"Invert Y: aktif":"Invert Y: mati";
+            PlayerPrefs.SetInt("Museum.InvertY",invertY?1:0);
+        });
+        var bobToggle = MakeButton(headBobEnabled?"Head bob: aktif":"Head bob: mati",new Vector2(139,170),220,null);
+        bobToggle.onClick.AddListener(() =>
+        {
+            headBobEnabled = !headBobEnabled;
+            bobToggle.GetComponentInChildren<Text>().text = headBobEnabled?"Head bob: aktif":"Head bob: mati";
+            PlayerPrefs.SetInt("Museum.HeadBob",headBobEnabled?1:0);
+        });
+
+        var restart = MakeButton("Mulai ulang",new Vector2(-137,56),230,null);
         restart.onClick.AddListener(() =>
         {
             if (restartArmed) Restart();
             else { restartArmed = true; restart.GetComponentInChildren<Text>().text = "Ya, mulai ulang"; }
         });
-        MakeButton("Lanjut",new Vector2(137,63),230,ReturnToWalk);
+        MakeButton("Lanjut",new Vector2(137,56),230,ReturnToWalk);
     }
 
     void Complete()
@@ -470,6 +592,7 @@ public sealed partial class MuseumGame
 
     void UpdateOverlay()
     {
+        UpdateCrosshairVisibility();
         if (toast.gameObject.activeSelf && Time.unscaledTime >= toastUntil) toast.gameObject.SetActive(false);
         if (roomCard.gameObject.activeSelf && Time.unscaledTime >= roomUntil) roomCard.gameObject.SetActive(false);
         if (quizOpen) UpdateMap();
