@@ -74,10 +74,27 @@ public sealed class MuseumLampSwitch : MuseumInteractable
         foreach (var r in glowRenderers)
         {
             if (!r) continue;
-            var baseEmission = r.sharedMaterial ? r.sharedMaterial.GetColor(EmissionId) : Color.black;
-            r.GetPropertyBlock(block);
-            block.SetColor(EmissionId, baseEmission * Level);
-            r.SetPropertyBlock(block);
+            var mats = r.sharedMaterials;
+            if (mats.Length <= 1)
+            {
+                var baseEmission = mats.Length == 1 && mats[0] && mats[0].HasProperty(EmissionId)
+                    ? mats[0].GetColor(EmissionId) : Color.black;
+                r.GetPropertyBlock(block);
+                block.SetColor(EmissionId, baseEmission * Level);
+                r.SetPropertyBlock(block);
+            }
+            else
+            {
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (!mats[i] || !mats[i].HasProperty(EmissionId)) continue;
+                    var baseEmission = mats[i].GetColor(EmissionId);
+                    if (baseEmission.maxColorComponent <= 0.001f) continue;
+                    r.GetPropertyBlock(block, i);
+                    block.SetColor(EmissionId, baseEmission * Level);
+                    r.SetPropertyBlock(block, i);
+                }
+            }
         }
         if (lampLight && !Mathf.Approximately(Level, lastLevel))
         {
