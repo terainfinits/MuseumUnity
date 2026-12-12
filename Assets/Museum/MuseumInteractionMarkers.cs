@@ -66,6 +66,7 @@ public sealed class MuseumInteractionMarkers : MonoBehaviour
     public void MarkDone(string id)
     {
         if (!markers.TryGetValue(id, out var tr)) return;
+        tr.localScale = new Vector3(size * 0.72f, size * 1.15f, size * 0.72f);
         var r = tr.GetComponent<Renderer>();
         r.GetPropertyBlock(block);
         block.SetColor(EmissionId, doneEmission);
