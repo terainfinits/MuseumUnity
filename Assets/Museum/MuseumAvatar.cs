@@ -2,7 +2,12 @@ using UnityEngine;
 
 public sealed class MuseumAvatar : MonoBehaviour
 {
+    static readonly int SpeedHash = Animator.StringToHash("Speed");
+    static readonly int GroundedHash = Animator.StringToHash("Grounded");
+
     MuseumCharacterRig rig;
+    Animator humanoidAnimator;
+    Renderer[] humanoidRenderers;
     float facingYaw;
     bool initialized;
 
@@ -20,9 +25,18 @@ public sealed class MuseumAvatar : MonoBehaviour
         if (initialized) return;
         initialized = true;
         facingYaw = initialYaw;
-        rig = GetComponentInChildren<MuseumCharacterRig>(true);
-        if (rig) rig.BindExistingRig();
-        else rig = MuseumCharacterRig.Create(transform, "AvatarRig", MuseumCharacterRig.Appearance.PlayerDefault);
+        humanoidAnimator = GetComponentInChildren<Animator>(true);
+        if (humanoidAnimator != null)
+        {
+            humanoidAnimator.applyRootMotion = false;
+            humanoidRenderers = humanoidAnimator.GetComponentsInChildren<Renderer>(true);
+        }
+        else
+        {
+            rig = GetComponentInChildren<MuseumCharacterRig>(true);
+            if (rig) rig.BindExistingRig();
+            else rig = MuseumCharacterRig.Create(transform, "AvatarRig", MuseumCharacterRig.Appearance.PlayerDefault);
+        }
         transform.SetPositionAndRotation(new Vector3(eyePosition.x, eyePosition.y - 1.6f, eyePosition.z), Quaternion.Euler(0, facingYaw, 0));
     }
 
@@ -43,11 +57,28 @@ public sealed class MuseumAvatar : MonoBehaviour
             new Vector3(eyePosition.x, eyePosition.y - 1.6f, eyePosition.z),
             Quaternion.Euler(0, facingYaw, 0));
 
-        rig.AnimateLocomotion(speed, running, grounded, dt);
+        if (humanoidAnimator != null)
+        {
+            float normSpeed = speed < 0.08f ? 0f : (running ? 1f : 0.5f);
+            humanoidAnimator.SetFloat(SpeedHash, normSpeed, 0.10f, Mathf.Max(dt, 0.001f));
+            humanoidAnimator.SetBool(GroundedHash, grounded);
+        }
+        else if (rig != null)
+        {
+            rig.AnimateLocomotion(speed, running, grounded, dt);
+        }
     }
 
     public void SetVisible(bool visible)
     {
-        if (rig) rig.SetVisible(visible);
+        if (humanoidRenderers != null)
+        {
+            foreach (var r in humanoidRenderers)
+                if (r) r.enabled = visible;
+        }
+        else if (rig)
+        {
+            rig.SetVisible(visible);
+        }
     }
 }
