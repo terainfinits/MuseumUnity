@@ -53,6 +53,7 @@ MonoBehaviour:
   - {fileID: 5144861905698135525}
   - {fileID: -3105666812591698584}
   - {fileID: 7691357972504054579}
+  - {fileID: 0}
 --- !u!114 &5144861905698135525
 MonoBehaviour:
   m_ObjectHideFlags: 3

@@ -2,5 +2,6 @@ Assets/MuseumGenerated/exhibits.glb filter=lfs diff=lfs merge=lfs -text
 Assets/MuseumEnvironment/External/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 Assets/MuseumEnvironment/External/**/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/MuseumEnvironment/External/**/*.hdr filter=lfs diff=lfs merge=lfs -text
+Assets/MuseumEnvironment/External/**/*.exr filter=lfs diff=lfs merge=lfs -text
 Assets/MuseumEnvironment/External/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/MuseumEnvironment/External/**/*.glb filter=lfs diff=lfs merge=lfs -text
