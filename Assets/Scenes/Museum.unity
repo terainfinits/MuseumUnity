@@ -273079,8 +273079,10 @@ MonoBehaviour:
   dayOutdoorVolume: 0.85
   nightOutdoorVolume: 0.45
   courtyardMultiplier: 0.72
-  indoorMultiplier: 0.16
-  fadeSpeed: 2.5
+  indoorMultiplier: 0.12
+  transitionDistance: 5.5
+  indoorCutoffHz: 850
+  fadeSpeed: 1.6
 --- !u!4 &1380400679
 Transform:
   m_ObjectHideFlags: 0
