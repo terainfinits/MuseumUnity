@@ -8,14 +8,19 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
     [Range(0f, 1.5f)] public float dayOutdoorVolume = 0.85f;
     [Range(0f, 1.5f)] public float nightOutdoorVolume = 0.45f;
     [Range(0f, 1f)] public float courtyardMultiplier = 0.72f;
-    [Range(0f, 1f)] public float indoorMultiplier = 0.16f;
-    public float fadeSpeed = 2.5f;
+    [Range(0f, 1f)] public float indoorMultiplier = 0.12f;
+    [Tooltip("Jarak gradasi (meter) dari pintu/taman tengah menuju ruang dalam")]
+    [Range(1.5f, 10f)] public float transitionDistance = 5.5f;
+    [Tooltip("Frekuensi low-pass (Hz) saat berada jauh di dalam museum")]
+    [Range(400f, 3000f)] public float indoorCutoffHz = 850f;
+    [Range(0.5f, 6f)] public float fadeSpeed = 1.6f;
 
     AudioSource daySource, nightSource;
     AudioLowPassFilter dayLowPass, nightLowPass;
     MuseumLightingModes lighting;
     Transform viewer;
-    float currentIndoorBlend; // 0 = outdoor, 1 = indoor
+    float currentOpenness = 1f; // 1 = outdoor penuh, indoorMultiplier = dalam gedung penuh
+    float currentMuffle;        // 0 = terang (22 kHz), 1 = teredam (indoorCutoffHz)
 
     void Start()
     {
@@ -29,7 +34,7 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
         if (dayAmbience) (daySource, dayLowPass) = CreateLoopSource("Ambient_Day", dayAmbience);
         if (nightAmbience) (nightSource, nightLowPass) = CreateLoopSource("Ambient_Night", nightAmbience);
 
-        currentIndoorBlend = IsIndoor(viewer.position) ? 1f : 0f;
+        EvaluateAcousticField(viewer.position, out currentOpenness, out currentMuffle);
         ApplyMix(1f);
     }
 
@@ -64,44 +69,84 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
     void ApplyMix(float lerpFactor)
     {
         var p = viewer ? viewer.position : Vector3.zero;
-        float targetZone = ZoneFactor(p); // 1 = outdoor park, 0.72 = courtyard, 0.16 = indoor
-        float targetIndoor = IsIndoor(p) ? 1f : 0f;
-        currentIndoorBlend = Mathf.Lerp(currentIndoorBlend, targetIndoor, lerpFactor);
+        EvaluateAcousticField(p, out float targetOpenness, out float targetMuffle);
+        currentOpenness = Mathf.Lerp(currentOpenness, targetOpenness, lerpFactor);
+        currentMuffle = Mathf.Lerp(currentMuffle, targetMuffle, lerpFactor);
 
         bool muted = PlayerPrefs.GetInt("Museum.SfxMuted", 0) != 0;
         float masterVol = muted ? 0f : Mathf.Clamp(PlayerPrefs.GetFloat("Museum.Volume", 0.75f) / 0.75f, 0f, 1.4f);
 
         float nightBlend = lighting ? lighting.Blend : 0f;
-        float zoneGain = Mathf.Lerp(targetZone, indoorMultiplier, currentIndoorBlend * 0.5f);
-        float cutoff = Mathf.Lerp(22000f, 950f, currentIndoorBlend);
+        // Logarithmic frequency sweep so indoor muffling sounds smooth rather than abrupt
+        float cutoff = 22000f * Mathf.Pow(Mathf.Clamp(indoorCutoffHz, 350f, 6000f) / 22000f, currentMuffle);
 
         if (daySource)
         {
-            float targetDay = Mathf.Clamp01(dayOutdoorVolume * masterVol * zoneGain * (1f - nightBlend));
+            float targetDay = Mathf.Clamp01(dayOutdoorVolume * masterVol * currentOpenness * (1f - nightBlend));
             daySource.volume = Mathf.Lerp(daySource.volume, targetDay, lerpFactor);
             if (dayLowPass) dayLowPass.cutoffFrequency = cutoff;
         }
         if (nightSource)
         {
-            float targetNight = Mathf.Clamp01(nightOutdoorVolume * masterVol * zoneGain * nightBlend);
+            float targetNight = Mathf.Clamp01(nightOutdoorVolume * masterVol * currentOpenness * nightBlend);
             nightSource.volume = Mathf.Lerp(nightSource.volume, targetNight, lerpFactor);
             if (nightLowPass) nightLowPass.cutoffFrequency = cutoff;
         }
     }
 
-    static bool IsIndoor(Vector3 p)
+    // Continuous spatial acoustic field (no hard on/off threshold at doorways)
+    void EvaluateAcousticField(Vector3 p, out float openness, out float muffle)
     {
-        // Outdoor front yard (z < -7.1), open courtyard Taman Tengah (|x| < 6.9, 0.1 < z < 11.9), or outside perimeter walls
-        if (p.z < -7.1f || p.z > 30.1f || Mathf.Abs(p.x) > 20.1f) return false;
-        if (Mathf.Abs(p.x) < 6.9f && p.z > 0.1f && p.z < 11.9f) return false;
-        return true;
+        float dist = Mathf.Max(1.5f, transitionDistance);
+
+        // 1. Exterior open sky / front park / perimeter outside building shell (x in [-20.1, 20.1], z in [-7.1, 30.1])
+        float exteriorInfluence = 0f;
+        bool outsideShell = p.z < -7.1f || p.z > 30.1f || Mathf.Abs(p.x) > 20.1f;
+        if (outsideShell)
+        {
+            // Subtle roof shelter softening right under the front veranda (z = -9.6 .. -7.1)
+            float verandaDrop = (p.z > -9.6f && p.z < -7.1f && Mathf.Abs(p.x) < 11.5f)
+                ? Mathf.SmoothStep(0f, 0.28f, Mathf.InverseLerp(-9.6f, -7.1f, p.z))
+                : 0f;
+            exteriorInfluence = 1f - verandaDrop;
+        }
+        else
+        {
+            // Smooth acoustic bleed inward through the main front entrance doorway (x in [-1.8, 1.8], z = -7.1)
+            float dDoor = DistanceToSegmentXZ(p.x, p.z, -1.8f, -7.1f, 1.8f, -7.1f);
+            float doorBleed = 0.72f * (1f - Smooth01(dDoor / dist));
+            exteriorInfluence = doorBleed;
+        }
+
+        // 2. Open courtyard Taman Tengah (x in [-6.9, 6.9], z in [0.1, 11.9]) with smooth bleed into Lobi, Selasar, and Aula
+        float dCourt = DistanceToRectXZ(p.x, p.z, -6.9f, 6.9f, 0.1f, 11.9f);
+        float courtyardInfluence = courtyardMultiplier * (1f - Smooth01(dCourt / dist));
+
+        float combinedAir = Mathf.Clamp01(Mathf.Max(exteriorInfluence, courtyardInfluence));
+        openness = Mathf.Lerp(indoorMultiplier, 1f, combinedAir);
+        muffle = 1f - combinedAir;
     }
 
-    float ZoneFactor(Vector3 p)
+    static float Smooth01(float t)
     {
-        if (IsIndoor(p)) return indoorMultiplier;
-        if (Mathf.Abs(p.x) < 6.9f && p.z > 0.1f && p.z < 11.9f) return courtyardMultiplier;
-        return 1f;
+        t = Mathf.Clamp01(t);
+        return t * t * (3f - 2f * t);
+    }
+
+    static float DistanceToRectXZ(float x, float z, float minX, float maxX, float minZ, float maxZ)
+    {
+        float dx = x < minX ? minX - x : (x > maxX ? x - maxX : 0f);
+        float dz = z < minZ ? minZ - z : (z > maxZ ? z - maxZ : 0f);
+        return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+
+    static float DistanceToSegmentXZ(float x, float z, float ax, float az, float bx, float bz)
+    {
+        float clampedX = Mathf.Clamp(x, Mathf.Min(ax, bx), Mathf.Max(ax, bx));
+        float clampedZ = Mathf.Clamp(z, Mathf.Min(az, bz), Mathf.Max(az, bz));
+        float dx = x - clampedX;
+        float dz = z - clampedZ;
+        return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
     void CreateParkLeaves(string effectName, Vector3 center, Vector3 boxSize)
