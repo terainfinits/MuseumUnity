@@ -12,6 +12,13 @@ public sealed partial class MuseumGame : MonoBehaviour
     public Transform world;
     public Texture2D quizMap, secretImage;
     public AudioClip[] music, sounds;
+    [Header("Audio Mix (Default Balance)")]
+    [Tooltip("Volume musik latar relatif terhadap Master Volume (Menu Jeda)")]
+    [Range(0f, 1f)] public float musicMix = 0.28f;
+    [Tooltip("Volume langkah kaki (batu, kayu, rumput)")]
+    [Range(0f, 2f)] public float footstepMix = 1.25f;
+    [Tooltip("Volume efek antarmuka & interaksi (dialog, tiket, kuis, selesai)")]
+    [Range(0f, 2f)] public float sfxMix = 0.90f;
     public Font uiFont;
     [Tooltip("When the scene has permanent interior lights (MuseumInteriorLights), skip the runtime pool of the 8 nearest lamps")]
     public bool useSceneInteriorLights;
