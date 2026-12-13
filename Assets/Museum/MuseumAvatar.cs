@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed class MuseumAvatar : MonoBehaviour
 {
     static readonly int SpeedHash = Animator.StringToHash("Speed");
+    static readonly int AnimSpeedHash = Animator.StringToHash("AnimSpeed");
     static readonly int GroundedHash = Animator.StringToHash("Grounded");
 
     MuseumCharacterRig rig;
@@ -29,6 +30,7 @@ public sealed class MuseumAvatar : MonoBehaviour
         if (humanoidAnimator != null)
         {
             humanoidAnimator.applyRootMotion = false;
+            humanoidAnimator.SetFloat(AnimSpeedHash, 1f);
             humanoidRenderers = humanoidAnimator.GetComponentsInChildren<Renderer>(true);
         }
         else
@@ -59,8 +61,10 @@ public sealed class MuseumAvatar : MonoBehaviour
 
         if (humanoidAnimator != null)
         {
-            float normSpeed = speed < 0.08f ? 0f : (running ? 1f : 0.5f);
-            humanoidAnimator.SetFloat(SpeedHash, normSpeed, 0.10f, Mathf.Max(dt, 0.001f));
+            float normSpeed = speed < 0.08f ? 0f : (running ? 1f : 0.56f);
+            float cadence = speed < 0.08f ? 1f : (running ? Mathf.Clamp(speed / 4.4f, 0.95f, 1.35f) : Mathf.Clamp(speed / 2.25f, 0.9f, 1.35f));
+            humanoidAnimator.SetFloat(SpeedHash, normSpeed, 0.09f, Mathf.Max(dt, 0.001f));
+            humanoidAnimator.SetFloat(AnimSpeedHash, cadence, 0.10f, Mathf.Max(dt, 0.001f));
             humanoidAnimator.SetBool(GroundedHash, grounded);
         }
         else if (rig != null)
