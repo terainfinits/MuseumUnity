@@ -10,6 +10,7 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
     public float pauseDuration = 3.2f;
 
     static readonly int SpeedHash = Animator.StringToHash("Speed");
+    static readonly int AnimSpeedHash = Animator.StringToHash("AnimSpeed");
     static readonly int GroundedHash = Animator.StringToHash("Grounded");
     static readonly int SeatedHash = Animator.StringToHash("Seated");
 
@@ -35,6 +36,7 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
             humanoidAnimator.SetBool(GroundedHash, true);
             humanoidAnimator.SetBool(SeatedHash, seated);
             humanoidAnimator.SetFloat(SpeedHash, 0f);
+            humanoidAnimator.SetFloat(AnimSpeedHash, 1f);
             humanoidAnimator.Play(seated ? "SittingIdle" : "Locomotion", 0, Random.value);
         }
         else
@@ -68,8 +70,9 @@ public sealed class MuseumVisitorNPC : MonoBehaviour
         {
             humanoidAnimator.SetBool(GroundedHash, true);
             humanoidAnimator.SetBool(SeatedHash, seated);
-            float normSpeed = seated || speed < 0.08f ? 0f : 0.5f;
-            humanoidAnimator.SetFloat(SpeedHash, normSpeed, 0.14f, Mathf.Max(dt, 0.001f));
+            bool moving = !seated && speed >= 0.08f;
+            humanoidAnimator.SetFloat(SpeedHash, moving ? 0.5f : 0f, 0.14f, Mathf.Max(dt, 0.001f));
+            humanoidAnimator.SetFloat(AnimSpeedHash, moving ? Mathf.Clamp(speed / 1.35f, 0.75f, 1.25f) : 1f, 0.14f, Mathf.Max(dt, 0.001f));
         }
         else if (rig != null)
         {
