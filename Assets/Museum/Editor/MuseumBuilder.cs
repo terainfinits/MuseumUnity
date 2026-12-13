@@ -13,7 +13,7 @@ public static class MuseumBuilder
     const string Generated = "Assets/MuseumGenerated/";
     const string Museum = "Assets/Scenes/Museum.unity";
     const string ImportTest = "Assets/Scenes/MuseumImportTest.unity";
-    static readonly string[] Modules = { "building", "aula", "courtyard", "facade", "booth", "door", "exhibits", "outdoor", "garden", "stone" };
+    static readonly string[] Modules = { "building", "aula", "courtyard", "facade", "door", "exhibits", "outdoor", "garden", "stone" };
 
     [MenuItem("Museum/Build imported scenes")]
     public static void Build()

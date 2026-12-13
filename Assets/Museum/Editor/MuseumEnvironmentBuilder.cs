@@ -11,6 +11,7 @@ public static class MuseumEnvironmentBuilder
 {
     const string MaterialFolder = "Assets/MuseumEnvironment/Materials/";
     const string EnvVersionTag = "EnvVersion_v3_Characters";
+    const string SceneFixTag = "SceneFix_v4_ZebraAndNoBooth";
 
     [InitializeOnLoadMethod]
     static void AutoPopulateMuseumScene()
@@ -22,11 +23,92 @@ public static class MuseumEnvironmentBuilder
             if (!scene.IsValid() || scene.name != "Museum") return;
             var roots = scene.GetRootGameObjects();
             var envRoot = roots.FirstOrDefault(r => r.name == "Museum Environment");
-            bool envUpToDate = envRoot != null && envRoot.transform.Find(EnvVersionTag) != null;
-            if (envUpToDate) return;
-            RebuildAllInScene(scene);
-            Debug.Log("Museum Environment (Taman Kota Modern + Gedung Detail + 12 NPC + Player Avatar) otomatis diperbarui di Museum.unity!");
+            if (envRoot == null)
+            {
+                RebuildAllInScene(scene);
+                Debug.Log("Museum Environment otomatis dibangun di Museum.unity!");
+                return;
+            }
+            if (envRoot.transform.Find(SceneFixTag) == null)
+            {
+                ApplyNonDestructiveSceneFixes(scene);
+            }
         };
+    }
+
+    [MenuItem("Museum/Apply Scene Fixes (Zebra Cross & Hide Booth)")]
+    public static void ApplySceneFixesMenu()
+    {
+        var scene = SceneManager.GetActiveScene();
+        if (!scene.IsValid())
+            throw new IOException("Open Museum.unity first.");
+        ApplyNonDestructiveSceneFixes(scene);
+    }
+
+    static void ApplyNonDestructiveSceneFixes(Scene scene)
+    {
+        var roots = scene.GetRootGameObjects();
+        var envRoot = roots.FirstOrDefault(r => r.name == "Museum Environment");
+        bool changed = false;
+
+        if (envRoot != null)
+        {
+            var roadGroup = envRoot.transform.Find("City Road & Sidewalks");
+            if (roadGroup != null)
+            {
+                var stripes = new List<Transform>();
+                for (int i = 0; i < roadGroup.childCount; i++)
+                {
+                    var child = roadGroup.GetChild(i);
+                    if (child.name == "ZebraStripe") stripes.Add(child);
+                }
+
+                if (stripes.Count > 0)
+                {
+                    var roadMarkMat = stripes[0].GetComponent<Renderer>()?.sharedMaterial;
+                    foreach (var s in stripes) Object.DestroyImmediate(s.gameObject);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float zz = Mathf.Lerp(-39.65f, -47.65f, i / 7f);
+                        var stripe = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        stripe.name = "ZebraStripe";
+                        stripe.transform.SetParent(roadGroup, false);
+                        stripe.transform.localPosition = new Vector3(0f, 0.038f, zz);
+                        stripe.transform.localScale = new Vector3(4.6f, 0.01f, 0.48f);
+                        if (stripe.TryGetComponent<Collider>(out var col)) Object.DestroyImmediate(col);
+                        var r = stripe.GetComponent<Renderer>();
+                        if (roadMarkMat) r.sharedMaterial = roadMarkMat;
+                        r.shadowCastingMode = ShadowCastingMode.On;
+                        r.receiveShadows = true;
+                    }
+                    changed = true;
+                }
+            }
+
+            if (envRoot.transform.Find(SceneFixTag) == null)
+            {
+                Group(envRoot.transform, SceneFixTag);
+                changed = true;
+            }
+        }
+
+        var worldRoot = roots.FirstOrDefault(r => r.name == "Museum World");
+        if (worldRoot != null)
+        {
+            var booth = worldRoot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "booth");
+            if (booth != null && booth.gameObject.activeSelf)
+            {
+                booth.gameObject.SetActive(false);
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Perbaikan non-destruktif diterapkan: Zebra cross sejajar jalan & trotoar, loket tiket disembunyikan.");
+        }
     }
 
     [MenuItem("Museum/Rebuild Surrounding Environment")]
@@ -199,10 +281,11 @@ public static class MuseumEnvironmentBuilder
             Box(group, "CenterDash", new Vector3(x, 0.036f, -43.65f), new Vector3(3.0f, 0.01f, 0.16f), m.roadMark, false);
         }
 
-        // Zebra crossing right in front of museum gate
-        for (float zx = -2.4f; zx <= 2.45f; zx += 0.8f)
+        // Zebra crossing stripes parallel to road & sidewalks (long along X, stepped across Z)
+        for (int i = 0; i < 8; i++)
         {
-            Box(group, "ZebraStripe", new Vector3(zx, 0.038f, -43.65f), new Vector3(0.42f, 0.01f, 7.6f), m.roadMark, false);
+            float zz = Mathf.Lerp(-39.65f, -47.65f, i / 7f);
+            Box(group, "ZebraStripe", new Vector3(0f, 0.038f, zz), new Vector3(4.6f, 0.01f, 0.48f), m.roadMark, false);
         }
 
         // Far sidewalk across the street

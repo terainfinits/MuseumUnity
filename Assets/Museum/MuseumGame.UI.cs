@@ -21,15 +21,14 @@ public sealed partial class MuseumGame
     Font titleFont, bodyFont;
     static readonly string[] Guide =
     {
-        "Selamat sore, selamat datang di Museum Interaktif 3D! Saya Bima, petugas loket hari ini. Sebelum masuk, saya jelaskan sebentar, ya.",
-        "Untuk berkeliling: WASD berjalan, tahan Shift berlari, Spasi melompat, V mengganti kamera, L mengganti suasana sore/malam. Gerakkan mouse langsung untuk melihat sekeliling.",
+        "Selamat datang di Museum Interaktif 3D! Pintu museum sudah terbuka dan kamu bisa langsung masuk untuk menjelajahi seluruh ruangan.",
+        "Kontrol: WASD berjalan, tahan Shift berlari, Spasi melompat, V mengganti kamera (Orang Pertama/Ketiga), L mengganti suasana sore/malam. Gerakkan mouse langsung untuk melihat sekeliling.",
         "Ada delapan ruang yang bisa ditemukan, mulai dari kain tradisional, alat musik, sampai senjata pusaka. Ruang Pusaka ada di bagian paling dalam, di balik Aula.",
         "Arahkan titik tengah layar ke koleksi hingga bercahaya. Tekan E atau klik kiri, lalu amati beberapa detik sampai koleksinya tercatat.",
-        "Beberapa koleksi punya kuis tebak asal. Tebak daerah asalnya di peta sambil mengamati bendanya. Tidak wajib, tapi skornya lumayan untuk dipamerkan.",
-        "Kunjunganmu selesai setelah semua ruang dijelajahi dan semua koleksi diperiksa. Tekan Esc untuk melihat progres atau kontrol."
+        "Beberapa koleksi punya kuis tebak asal di peta. Kunjunganmu selesai setelah semua ruang dijelajahi dan semua koleksi utama diperiksa. Tekan Esc kapan saja untuk membuka menu."
     };
     Canvas canvas;
-    RectTransform modal, toast, roomCard, prompt, overlay, mapArea, crosshairRoot;
+    RectTransform modal, toast, roomCard, prompt, overlay, menuHint, mapArea, crosshairRoot;
     RawImage mapImage;
     Image crosshairDot, crosshairShadow, crosshairRing;
     float crosshairFocus;
@@ -44,7 +43,7 @@ public sealed partial class MuseumGame
     string[] dialogPages;
     int dialogIndex;
     Action dialogNext, dialogClose;
-    string activeQuest = "Beli tiket di loket";
+    string activeQuest = "Masuki museum";
 
     void BuildUI()
     {
@@ -73,6 +72,8 @@ public sealed partial class MuseumGame
         overlay = Box(root,"Performa",new Vector2(0,1),new Vector2(370,42),new Vector2(195,-32),PanelColor,false,true);
         overlayText = Label(overlay,"",14,MutedPaper,TextAnchor.MiddleCenter,false);
         overlay.gameObject.SetActive(false);
+        menuHint = Box(root,"PetunjukMenu",new Vector2(0,1),new Vector2(156,36),new Vector2(96,-30),PanelColor,false,true);
+        Label(menuHint,"<color=#E8C97A><b>Esc</b></color>  Menu",15,Paper,TextAnchor.MiddleCenter,false);
         BuildCrosshair(root);
     }
 
@@ -272,12 +273,23 @@ public sealed partial class MuseumGame
 
     void CheckQuest()
     {
-        string next = !ticket ? "Beli tiket di loket" : rooms.Count == 0 ? "Masuki museum" :
+        string next = rooms.Count == 0 ? "Masuki museum" :
             rooms.Count < 8 ? "Jelajahi semua ruang" : inspected.Count < 17 ? "Periksa koleksi" :
             scores.Count < 3 ? "Ikuti kuis tebak asal koleksi" : paintings.Count < 18 ? "Temukan semua lukisan" : "";
         if (next == activeQuest) return;
         activeQuest = next;
         if (next.Length > 0) Notice("Quest baru: " + next,4);
+    }
+
+    void ShowWelcomeTutorial()
+    {
+        OpenDialog(Guide,
+            new[] { ("Mulai Menjelajah", (Action)CloseDialog) },
+            onClose: () =>
+            {
+                StartMusic();
+                Notice("Quest: Masuki museum", 4);
+            });
     }
 
     void Talk()
@@ -304,15 +316,23 @@ public sealed partial class MuseumGame
 
     void RenderDialog((string label,Action action)[] choices)
     {
-        Panel("Mas Bima · Petugas Loket",740,268);
-        var body = Line(dialogPages[dialogIndex],72,120,18,Paper);
+        Panel($"Panduan Kunjungan  ({dialogIndex + 1}/{dialogPages.Length})",740,276);
+        var body = Line(dialogPages[dialogIndex],72,126,18,Paper);
         body.lineSpacing = 1.3f;
         if (dialogIndex == dialogPages.Length-1 && choices != null)
         {
-            for (int index = 0; index < choices.Length; index++)
-                MakeButton(choices[index].label,new Vector2(index == 0 ? -103 : 103,40),188,choices[index].action);
+            if (choices.Length == 1)
+                MakeButton(choices[0].label,new Vector2(0,40),220,choices[0].action);
+            else
+                for (int index = 0; index < choices.Length; index++)
+                    MakeButton(choices[index].label,new Vector2(index == 0 ? -103 : 103,40),188,choices[index].action);
         }
-        else MakeButton(dialogIndex < dialogPages.Length-1 ? "Lanjut" : "Tutup",new Vector2(0,40),175,AdvanceDialog);
+        else if (dialogIndex < dialogPages.Length-1)
+        {
+            MakeButton("Lewati",new Vector2(-103,40),175,CloseDialog);
+            MakeButton("Lanjut",new Vector2(103,40),175,AdvanceDialog);
+        }
+        else MakeButton("Tutup",new Vector2(0,40),175,AdvanceDialog);
         PlaySound("blip",.5f);
     }
 
@@ -545,7 +565,7 @@ public sealed partial class MuseumGame
         ShowMode(Mode.Pause);
         restartArmed = false;
         Panel("Museum dijeda",860,820);
-        var status = $"<color=#E8C97A><b>Progres Kunjungan</b></color>\n{(ticket?"✓":"○")} Beli tiket     {(rooms.Count>0?"✓":"○")} Masuki museum\n" +
+        var status = $"<color=#E8C97A><b>Progres Kunjungan</b></color>\n{(rooms.Count>0?"✓":"○")} Masuki museum     " +
             $"Ruang {rooms.Count}/8     Koleksi {inspected.Count}/17     Kuis {scores.Count}/3     Lukisan {paintings.Count}/18\n" +
             string.Join("   ·   ",data.rooms.Select(room => (rooms.Contains(room.info.id)?"<color=#E8C97A>✓</color> ":"○ ")+room.info.title)) +
             "\n\n<color=#E8C97A><b>Kontrol</b></color>\nWASD / Panah  Jalan    ·    Shift  Lari    ·    Spasi  Lompat    ·    V  Kamera\n" +
@@ -651,6 +671,7 @@ public sealed partial class MuseumGame
     void UpdateOverlay()
     {
         UpdateCrosshairVisibility();
+        if (menuHint) menuHint.gameObject.SetActive(mode == Mode.Walk && !showOverlay);
         if (toast.gameObject.activeSelf && Time.unscaledTime >= toastUntil) toast.gameObject.SetActive(false);
         if (roomCard.gameObject.activeSelf && Time.unscaledTime >= roomUntil) roomCard.gameObject.SetActive(false);
         if (quizOpen) UpdateMap();

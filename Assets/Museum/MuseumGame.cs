@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
 
 [RequireComponent(typeof(Camera))]
 public sealed partial class MuseumGame : MonoBehaviour
@@ -78,14 +79,29 @@ public sealed partial class MuseumGame : MonoBehaviour
     void Start()
     {
         data = JsonUtility.FromJson<MuseumData>(manifest.text);
+        data.colliders = data.colliders.Where(b =>
+            !(b.minX >= -5.85f && b.maxX <= -3.15f && b.minZ >= 7.15f && b.maxZ <= 8.35f)).ToArray();
         foreach (var exhibit in data.items) exhibitById.Add(exhibit.id, exhibit);
         eyes = GetComponent<Camera>();
+        var camData = eyes.GetUniversalAdditionalCameraData();
+        if (camData)
+        {
+            camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            camData.antialiasingQuality = AntialiasingQuality.High;
+        }
         player = transform.position;
         lampPool = new GameObject("Lampu terdekat").transform;
         lampPool.SetParent(world);
-        clerk = Find("museum-clerk");
+        var boothObj = Find("booth");
+        if (boothObj) boothObj.gameObject.SetActive(false);
+        clerk = null;
         hinges = new[] { Find("museum-hinge-0"), Find("museum-hinge-1") };
         hingeRest = hinges.Select(hinge => hinge ? hinge.localRotation : Quaternion.identity).ToArray();
+        ticket = true;
+        doorOpen = true;
+        doorAngle = 85.5f;
+        for (int index = 0; index < hinges.Length; index++)
+            if (hinges[index]) hinges[index].localRotation = hingeRest[index] * Quaternion.Euler(0, index == 0 ? -doorAngle : doorAngle, 0);
         inspectLight = NewLight(world, "Lampu inspeksi");
         inspectLight.color = new Color32(255,240,221,255);
         inspectLight.range = 5;
@@ -104,9 +120,8 @@ public sealed partial class MuseumGame : MonoBehaviour
         ApplyWalkCamera(0);
         if (!useSceneInteriorLights) UpdateLights(lampPool, data, player);
         started = Time.realtimeSinceStartup;
-        SetCursorLocked(true);
         UpdateCrosshair(false, 0f);
-        Notice("Quest: Beli tiket di loket", 5);
+        ShowWelcomeTutorial();
     }
 
     void LoadControlSettings()
@@ -221,21 +236,18 @@ public sealed partial class MuseumGame : MonoBehaviour
         ApplyWalkCamera(dt);
         var target = (locked || !OverUI()) ? AimTarget(locked) : null;
         SetHover(target);
-        bool nearTicket = Near(MuseumData.Position(data.talk), 1.8f);
         bool nearSecret = secretUnlocked && Near(new Vector3(4.2f,0,10.4f), 1.6f);
-        var usable = !nearTicket && !nearSecret && !hover ? MuseumInteractable.Nearest(player, transform.forward) : null;
-        bool canInteract = nearTicket || nearSecret || hover != null || usable != null;
+        var usable = !nearSecret && !hover ? MuseumInteractable.Nearest(player, transform.forward) : null;
+        bool canInteract = nearSecret || hover != null || usable != null;
         UpdateCrosshair(canInteract, dt);
 
         Prompt(!locked ? "Klik layar untuk mengunci kamera · Esc untuk menu" :
-            nearTicket ? "E  Bicara dengan petugas loket" :
             nearSecret ? "E  Periksa prasasti yang bercahaya" :
             hover ? "E / Klik  " + (exhibitById[hover.id].kuis && !scores.ContainsKey(hover.id) ? "Kuis: tebak asal " : "Periksa ") + exhibitById[hover.id].nama :
             usable ? usable.PromptText : "");
         if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
         {
-            if (nearTicket) Talk();
-            else if (nearSecret) OpenSecret();
+            if (nearSecret) OpenSecret();
             else if (hover) BeginInspect(hover);
             else if (usable) usable.Interact();
         }
