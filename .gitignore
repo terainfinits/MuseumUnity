@@ -41,3 +41,8 @@ mono_crash.*
 
 # MacOS
 *.DS_Store
+
+# Blender source files
+*.blend
+*.blend1
+*.blend@

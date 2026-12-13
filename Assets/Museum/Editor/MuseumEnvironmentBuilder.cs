@@ -12,6 +12,7 @@ public static class MuseumEnvironmentBuilder
     const string MaterialFolder = "Assets/MuseumEnvironment/Materials/";
     const string EnvVersionTag = "EnvVersion_v3_Characters";
     const string SceneFixTag = "SceneFix_v4_ZebraAndNoBooth";
+    const string BoxEasTag = "SceneFix_v7_BoxEasDedup";
 
     [InitializeOnLoadMethod]
     static void AutoPopulateMuseumScene()
@@ -30,10 +31,93 @@ public static class MuseumEnvironmentBuilder
                 return;
             }
             if (envRoot.transform.Find(SceneFixTag) == null)
-            {
                 ApplyNonDestructiveSceneFixes(scene);
-            }
+            if (envRoot.transform.Find(BoxEasTag) == null)
+                PlaceBoxEasInCourtyard(scene);
         };
+    }
+
+    [MenuItem("Museum/Place Box-EAS in Taman Tengah")]
+    public static void PlaceBoxEasMenu()
+    {
+        var scene = SceneManager.GetActiveScene();
+        if (!scene.IsValid())
+            throw new IOException("Open Museum.unity first.");
+        PlaceBoxEasInCourtyard(scene);
+    }
+
+    static void PlaceBoxEasInCourtyard(Scene scene)
+    {
+        const string glbPath = "Assets/Models/box-eas.glb";
+        AssetDatabase.ImportAsset(glbPath, ImportAssetOptions.ForceSynchronousImport);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(glbPath);
+        if (!prefab)
+        {
+            Debug.LogWarning("Model box-eas.glb belum ditemukan di " + glbPath);
+            return;
+        }
+
+        var roots = scene.GetRootGameObjects();
+        var envRoot = roots.FirstOrDefault(r => r.name == "Museum Environment");
+        Transform parent = envRoot ? envRoot.transform : null;
+
+        var oldCrates = new HashSet<GameObject>();
+        foreach (var rootObj in scene.GetRootGameObjects())
+        {
+            foreach (var t in rootObj.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t) continue;
+                var go = t.gameObject;
+                if (go.name == "BoxEAS_Crate" || go.name == "box-eas" ||
+                    PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go) == glbPath)
+                {
+                    var outermost = PrefabUtility.GetOutermostPrefabInstanceRoot(go);
+                    oldCrates.Add(outermost ? outermost : go);
+                }
+            }
+        }
+        foreach (var old in oldCrates)
+            if (old) Object.DestroyImmediate(old);
+
+        if (envRoot)
+        {
+            foreach (var staleTag in new[] { "SceneFix_v5_BoxEas", "SceneFix_v6_BoxEasOrange" })
+            {
+                var stale = envRoot.transform.Find(staleTag);
+                if (stale) Object.DestroyImmediate(stale.gameObject);
+            }
+        }
+
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+        instance.name = "BoxEAS_Crate";
+        if (parent) instance.transform.SetParent(parent, false);
+        instance.transform.position = new Vector3(-4.8f, 0f, 2.6f);
+        instance.transform.rotation = Quaternion.Euler(0f, 22f, 0f);
+        instance.transform.localScale = Vector3.one;
+
+        var renderers = instance.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length > 0)
+        {
+            var bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            // Snap bottom flush to ground Y = 0
+            instance.transform.position += new Vector3(0f, -bounds.min.y, 0f);
+
+            var col = instance.AddComponent<BoxCollider>();
+            col.center = instance.transform.InverseTransformPoint(bounds.center + new Vector3(0f, -bounds.min.y, 0f));
+            col.size = new Vector3(0.86f, Mathf.Max(0.58f, bounds.size.y), 0.66f);
+        }
+
+        // Layer 8 = "Obstacle" so MuseumGame.HitsObstacle() blocks the player cleanly
+        foreach (var t in instance.GetComponentsInChildren<Transform>(true))
+            t.gameObject.layer = 8;
+
+        if (envRoot && envRoot.transform.Find(BoxEasTag) == null)
+            Group(envRoot.transform, BoxEasTag);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("BoxEAS_Crate (SciFi_Crate_v2) ditempatkan di Taman Tengah (-4.8, 0, 2.6) pada layer Obstacle.");
     }
 
     [MenuItem("Museum/Apply Scene Fixes (Zebra Cross & Hide Booth)")]
