@@ -231,7 +231,18 @@ public sealed partial class MuseumGame
         var room = data.floors.FirstOrDefault(entry=>entry.Contains(point));
         if (room?.floor == "wood") return "step-kayu";
         if (!string.IsNullOrWhiteSpace(room?.floor)) return "step-lantai";
-        if (point.z <= -7 && ((point.z >= -9 && Mathf.Abs(point.x)<=11.8f) || Mathf.Abs(point.x)<=1.5f)) return "step-lantai";
+        float ax = Mathf.Abs(point.x);
+        // Front veranda & main walkway
+        if (point.z <= -7f && ((point.z >= -9f && ax <= 11.8f) || ax <= 1.5f)) return "step-lantai";
+        // Connected West/East stone cross-paths (z = [-22.2, -19.8], x = [-22.5, +22.5])
+        if (point.z >= -22.2f && point.z <= -19.8f && ax <= 22.5f) return "step-lantai";
+        // Perimeter stone walkways (West, East, North) & front street sidewalk
+        if (ax >= 22.4f && ax <= 24.6f && point.z >= -32.5f && point.z <= 35.5f) return "step-lantai";
+        if (point.z >= 33.3f && point.z <= 35.5f && ax <= 24.6f) return "step-lantai";
+        if (point.z <= -35.0f) return "step-lantai";
+        // Stone bench pads in front park
+        if (ax >= 4.85f && ax <= 7.55f && ((point.z >= -19.55f && point.z <= -16.45f) || (point.z >= -25.55f && point.z <= -22.45f))) return "step-lantai";
+        if (ax >= 17.15f && ax <= 19.85f && point.z >= -29.55f && point.z <= -26.45f) return "step-lantai";
         return "step-rumput";
     }
 }
