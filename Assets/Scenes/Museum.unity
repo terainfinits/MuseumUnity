@@ -203733,6 +203733,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f97007a959a95ed48809353582b608f7, type: 3}
   - {fileID: 8300000, guid: 4ab4cac867bd23e42bf7a5ed9f4a5e9e, type: 3}
   - {fileID: 8300000, guid: 14519a1f72eed334db4d142b0211d82b, type: 3}
+  musicMix: 0.28
+  footstepMix: 1.25
+  sfxMix: 0.9
   uiFont: {fileID: 12800000, guid: 32b189dc695d7f349abcf60d84b7b290, type: 3}
   useSceneInteriorLights: 1
 --- !u!114 &1081960277
@@ -272740,7 +272743,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MuseumAmbientAudio
   dayAmbience: {fileID: 8300000, guid: 3e00a5106b5a4484d8bf9e50605b970a, type: 3}
   nightAmbience: {fileID: 8300000, guid: 7dac17db4fb81457599c49e44bd27a98, type: 3}
-  outdoorVolume: 0.28
+  dayOutdoorVolume: 0.85
+  nightOutdoorVolume: 0.45
   courtyardMultiplier: 0.72
   indoorMultiplier: 0.16
   fadeSpeed: 2.5

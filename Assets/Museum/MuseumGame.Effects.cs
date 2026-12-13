@@ -23,7 +23,18 @@ public sealed partial class MuseumGame
         musicSource.playOnAwake = sfxSource.playOnAwake = false;
         musicSource.spatialBlend = sfxSource.spatialBlend = 0;
         musicIndex = Random.Range(0,music.Length);
-        volume = PlayerPrefs.GetFloat("Museum.Volume",.2f);
+        const float DefaultMasterVolume = 0.75f;
+        if (PlayerPrefs.GetInt("Museum.AudioMixVer", 0) < 2)
+        {
+            volume = DefaultMasterVolume;
+            PlayerPrefs.SetFloat("Museum.Volume", volume);
+            PlayerPrefs.SetInt("Museum.AudioMixVer", 2);
+            PlayerPrefs.Save();
+        }
+        else
+        {
+            volume = PlayerPrefs.GetFloat("Museum.Volume", DefaultMasterVolume);
+        }
         musicMuted = PlayerPrefs.GetInt("Museum.MusicMuted",0) != 0;
         sfxMuted = PlayerPrefs.GetInt("Museum.SfxMuted",0) != 0;
 
@@ -169,13 +180,25 @@ public sealed partial class MuseumGame
         petals.Emit(60);
     }
 
+    float MasterAudioScale() => Mathf.Clamp(volume / 0.75f, 0f, 1.4f);
+
     void PlaySound(string sound,float gain,float pitch = 1)
     {
         if (sfxMuted) return;
         var variants = sounds.Where(clip => clip.name == sound || clip.name.StartsWith(sound+"-",System.StringComparison.Ordinal)).ToArray();
         if (variants.Length == 0) return;
         sfxSource.pitch = pitch;
-        sfxSource.PlayOneShot(variants[Random.Range(0,variants.Length)],gain*.8f);
+        sfxSource.PlayOneShot(variants[Random.Range(0,variants.Length)], Mathf.Clamp(gain * sfxMix * MasterAudioScale(), 0f, 1.25f));
+    }
+
+    void PlayFootstep(string surface, float gain, float pitch = 1f)
+    {
+        if (sfxMuted) return;
+        var variants = sounds.Where(clip => clip.name == surface || clip.name.StartsWith(surface+"-",System.StringComparison.Ordinal)).ToArray();
+        if (variants.Length == 0) return;
+        float surfaceBalance = surface == "step-rumput" ? 1.35f : (surface == "step-kayu" ? 0.62f : 1.10f);
+        sfxSource.pitch = pitch;
+        sfxSource.PlayOneShot(variants[Random.Range(0,variants.Length)], Mathf.Clamp(gain * surfaceBalance * footstepMix * MasterAudioScale(), 0f, 1.35f));
     }
 
     void StartMusic()
@@ -188,7 +211,7 @@ public sealed partial class MuseumGame
     void PlayTrack()
     {
         musicSource.clip = music[musicIndex];
-        musicSource.volume = musicMuted ? 0 : volume*musicGain;
+        musicSource.volume = musicMuted ? 0 : Mathf.Clamp01(volume * musicMix * musicGain);
         musicSource.Play();
     }
 
@@ -205,7 +228,7 @@ public sealed partial class MuseumGame
         float target = ducked ? .3f : 1;
         musicGain = Mathf.MoveTowards(musicGain,target,dt*(fading?1f/3f:.7f/.6f));
         if (musicGain >= target) fading = false;
-        musicSource.volume = musicMuted ? 0 : volume*musicGain;
+        musicSource.volume = musicMuted ? 0 : Mathf.Clamp01(volume * musicMix * musicGain);
     }
 
     void Footstep(Vector3 previous,bool wasGrounded,float previousVelocity,float dt)
@@ -214,15 +237,15 @@ public sealed partial class MuseumGame
         var grounded = player.y <= 1.60001f;
         var distance = Vector2.Distance(new Vector2(player.x,player.z),new Vector2(previous.x,previous.z));
         var running = distance/Mathf.Max(dt,.001f)>4;
-        if (wasGrounded && !grounded) { PlaySound(surface,.25f); distanceSinceStep=0; }
-        if (!wasGrounded && grounded && previousVelocity < 0) { PlaySound(surface,running?.75f:.5f); distanceSinceStep=0; }
+        if (wasGrounded && !grounded) { PlayFootstep(surface,.42f); distanceSinceStep=0; }
+        if (!wasGrounded && grounded && previousVelocity < 0) { PlayFootstep(surface,running?.95f:.72f); distanceSinceStep=0; }
         if (!grounded) return;
         distanceSinceStep += distance;
         var stride = running ? 1.95f : 1.45f;
         if (distanceSinceStep >= stride)
         {
             distanceSinceStep -= stride;
-            PlaySound(surface,(running?.5f:.35f)*Random.Range(.85f,1.15f),Random.Range(.92f,1.08f));
+            PlayFootstep(surface,(running?.88f:.65f)*Random.Range(.88f,1.12f),Random.Range(.92f,1.08f));
         }
     }
 

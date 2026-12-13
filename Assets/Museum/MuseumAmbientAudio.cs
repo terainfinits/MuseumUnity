@@ -5,7 +5,8 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
     [Header("Ambient Soundscape (Sore & Malam)")]
     public AudioClip dayAmbience;
     public AudioClip nightAmbience;
-    [Range(0f, 1f)] public float outdoorVolume = 0.28f;
+    [Range(0f, 1.5f)] public float dayOutdoorVolume = 0.85f;
+    [Range(0f, 1.5f)] public float nightOutdoorVolume = 0.45f;
     [Range(0f, 1f)] public float courtyardMultiplier = 0.72f;
     [Range(0f, 1f)] public float indoorMultiplier = 0.16f;
     public float fadeSpeed = 2.5f;
@@ -68,9 +69,7 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
         currentIndoorBlend = Mathf.Lerp(currentIndoorBlend, targetIndoor, lerpFactor);
 
         bool muted = PlayerPrefs.GetInt("Museum.SfxMuted", 0) != 0;
-        float masterVol = muted ? 0f : Mathf.Clamp01(PlayerPrefs.GetFloat("Museum.Volume", 0.25f) * 2.2f);
-        // Keep subtle ambient presence even if default music volume is 0.20
-        float baseGain = muted ? 0f : outdoorVolume * Mathf.Lerp(0.55f, 1.25f, masterVol);
+        float masterVol = muted ? 0f : Mathf.Clamp(PlayerPrefs.GetFloat("Museum.Volume", 0.75f) / 0.75f, 0f, 1.4f);
 
         float nightBlend = lighting ? lighting.Blend : 0f;
         float zoneGain = Mathf.Lerp(targetZone, indoorMultiplier, currentIndoorBlend * 0.5f);
@@ -78,12 +77,14 @@ public sealed class MuseumAmbientAudio : MonoBehaviour
 
         if (daySource)
         {
-            daySource.volume = Mathf.Lerp(daySource.volume, baseGain * zoneGain * (1f - nightBlend), lerpFactor);
+            float targetDay = Mathf.Clamp01(dayOutdoorVolume * masterVol * zoneGain * (1f - nightBlend));
+            daySource.volume = Mathf.Lerp(daySource.volume, targetDay, lerpFactor);
             if (dayLowPass) dayLowPass.cutoffFrequency = cutoff;
         }
         if (nightSource)
         {
-            nightSource.volume = Mathf.Lerp(nightSource.volume, baseGain * zoneGain * nightBlend, lerpFactor);
+            float targetNight = Mathf.Clamp01(nightOutdoorVolume * masterVol * zoneGain * nightBlend);
+            nightSource.volume = Mathf.Lerp(nightSource.volume, targetNight, lerpFactor);
             if (nightLowPass) nightLowPass.cutoffFrequency = cutoff;
         }
     }
