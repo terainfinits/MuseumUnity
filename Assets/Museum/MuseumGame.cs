@@ -27,7 +27,7 @@ public sealed partial class MuseumGame : MonoBehaviour
     /// <summary>Raised with (exhibit id, focus point) when an exhibit is recorded or a painting is found.</summary>
     public event Action<string, Vector3> ItemInspected;
 
-    enum Mode { Walk, Dialog, Pause, EnterInspect, Inspect, ExitInspect, Complete, Secret }
+    enum Mode { Walk, Cutscene, Dialog, Pause, EnterInspect, Inspect, ExitInspect, Complete, Secret }
     Mode mode;
 
     // Read-only state for presentation components (depth of field, VFX)
@@ -121,7 +121,13 @@ public sealed partial class MuseumGame : MonoBehaviour
         if (!useSceneInteriorLights) UpdateLights(lampPool, data, player);
         started = Time.realtimeSinceStartup;
         UpdateCrosshair(false, 0f);
-        ShowWelcomeTutorial();
+        if (playIntroCutscene) StartIntroCutscene();
+        else
+        {
+            StartMusic();
+            ShowMode(Mode.Walk);
+            Notice("Quest: Masuki museum", 4);
+        }
     }
 
     void LoadControlSettings()
@@ -155,13 +161,15 @@ public sealed partial class MuseumGame : MonoBehaviour
         var mouse = Mouse.current;
         if (mouse != null) pointer = mouse.position.ReadValue();
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Escape();
+        else if (mode == Mode.Cutscene) UpdateCutscene(dt);
         else if (mode == Mode.Dialog && keyboard != null &&
                  (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
             AdvanceDialog();
         else if (mode == Mode.Walk) UpdateWalk(dt, keyboard, mouse);
         else if (mode == Mode.EnterInspect || mode == Mode.Inspect || mode == Mode.ExitInspect) UpdateInspect(dt, mouse);
 
-        if (mode != Mode.EnterInspect && mode != Mode.Inspect && mode != Mode.ExitInspect) UpdateRoom(dt);
+        if (mode != Mode.Cutscene && mode != Mode.EnterInspect && mode != Mode.Inspect && mode != Mode.ExitInspect) UpdateRoom(dt);
+        UpdatePostCutsceneFade(dt);
         UpdateWorld(dt);
         UpdateProgress(dt);
         UpdateAudio(dt);
@@ -618,6 +626,7 @@ public sealed partial class MuseumGame : MonoBehaviour
     {
         switch (mode)
         {
+            case Mode.Cutscene: SkipIntroCutscene(); break;
             case Mode.Dialog: CloseDialog(); break;
             case Mode.EnterInspect:
             case Mode.Inspect: ExitInspect(); break;

@@ -68,6 +68,7 @@ MuseumUnity/
 │   │   ├── MuseumData.cs
 │   │   ├── MuseumExhibitSpotlights.cs
 │   │   ├── MuseumGame.cs
+│   │   ├── MuseumGame.Cutscene.cs
 │   │   ├── MuseumGame.Effects.cs
 │   │   ├── MuseumGame.UI.cs
 │   │   ├── MuseumImportPreview.cs
@@ -186,6 +187,7 @@ Folder `Assets/Museum/` berisi seluruh otak permainan (script C# yang berjalan s
 | File | Kegunaan | Jika Ada (Efeknya) | Jika Tidak Ada (Efeknya) |
 |---|---|---|---|
 | `MuseumGame.cs` | Pengendali utama permainan: gerakan jalan/lari/lompat (`WASD`, `Shift`, `Spasi`), kamera Orang Pertama/Ketiga (`V`), buka pintu, inspeksi koleksi, anti-tembus tembok, SMAA, dan alur progres. | Pemain bisa berjalan, menoleh, berinteraksi dengan koleksi, masuk ruang, dan menyelesaikan kunjungan. | **Game tidak bisa dimainkan sama sekali**; kamera diam, kontrol mati, dan seluruh sistem interaksi tidak berjalan. |
+| `MuseumGame.Cutscene.cs` | Cutscene pembuka otomatis penuh (5 adegan tur museum: Fasad, Lobi/Pinisi, Ruang Wastra, Taman Tengah, Aula/Pusaka) dengan teks tutorial tiap area, transisi *fade-to-black*, progress bar emas, dan tombol `Lewati · Esc`. | Pemain langsung disambut tur sinematik keliling museum lengkap dengan panduan kontrol tanpa perlu membaca kotak dialog statis. | **Compile error** (bagian dari `partial class MuseumGame`); cutscene pengenalan awal tidak berjalan. |
 | `MuseumGame.UI.cs` | Membangun seluruh antarmuka (UI): tutorial awal, badge `Esc Menu` kiri atas, crosshair, kartu info ruang, panel deskripsi koleksi, peta kuis interaktif, dan menu jeda (`Esc`). | Pemain mendapat panduan jelas, bisa baca info koleksi, main kuis peta, dan atur volume/sensitivitas mouse. | **Compile error** (karena bagian dari `partial class MuseumGame`), serta tidak ada UI, tutorial, maupun menu jeda. |
 | `MuseumGame.Effects.cs` | Mengatur musik latar Nusantara, suara langkah kaki sesuai lantai (rumput/kayu/batu), riak kolam teratai, kunang-kunang halaman, kelopak bunga perayaan, dan cahaya prasasti rahasia. | Suasana terasa hidup dengan audio langkah realistis, musik tradisi, air bergerak, dan efek perayaan selesai. | **Compile error** (bagian dari `partial class MuseumGame`); tidak ada musik, suara langkah, maupun animasi riak air. |
 | `MuseumData.cs` | Cetakan struktur data C# untuk membaca file `museum.json` (daftar ruang, koleksi, kuis, collider dinding, lampu). | `MuseumGame` dan `MuseumBuilder` dapat membaca seluruh data museum secara otomatis dari JSON. | **Compile error** di seluruh script yang membaca `museum.json`; semua ruangan, collider, dan koleksi gagal dimuat. |
