@@ -272738,6 +272738,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: faacd47e6c477fc47bce511c65e8e50b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MuseumAmbientAudio
+  dayAmbience: {fileID: 8300000, guid: 3e00a5106b5a4484d8bf9e50605b970a, type: 3}
+  nightAmbience: {fileID: 8300000, guid: 7dac17db4fb81457599c49e44bd27a98, type: 3}
+  outdoorVolume: 0.28
+  courtyardMultiplier: 0.72
+  indoorMultiplier: 0.16
+  fadeSpeed: 2.5
 --- !u!4 &1380400679
 Transform:
   m_ObjectHideFlags: 0

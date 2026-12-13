@@ -19,3 +19,5 @@ model_trash_bin | Barrel 02 (CC0) | https://polyhaven.com/a/Barrel_02
 model_potted_plant | Potted Plant 01 (CC0) | https://polyhaven.com/a/potted_plant_01
 model_nature_megakit | Stylized Nature MegaKit by Quaternius (CC0) | https://quaternius.com/packs/ultimatenature.html
 characters_mixamo | Adobe Mixamo Humanoid Characters & Animations (Royalty-Free) | https://www.mixamo.com
+audio_ambient_day | Park Day Ambience (CC0) | https://pixabay.com/sound-effects/nature-birds-in-park-57515/
+audio_ambient_night | Park Night Ambience (CC0) | https://pixabay.com/sound-effects/nature-night-ambience-17064/
