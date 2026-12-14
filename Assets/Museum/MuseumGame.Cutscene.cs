@@ -4,10 +4,10 @@ using UnityEngine.UI;
 
 public sealed partial class MuseumGame
 {
-    [Header("Intro Cutscene (Agen Rahasia & Voiceover)")]
-    [Tooltip("Putar cutscene briefing agen otomatis saat permainan dimulai")]
+    [Header("Intro Cutscene & Voiceover")]
+    [Tooltip("Putar cutscene tur pengenalan museum otomatis saat permainan dimulai")]
     public bool playIntroCutscene = true;
-    [Tooltip("Isi hingga 5 file audio voiceover Bos Agen (1 per adegan). Durasi adegan otomatis mengikuti panjang audio.")]
+    [Tooltip("Isi hingga 5 file audio voiceover narator (1 per adegan). Durasi adegan otomatis mengikuti panjang audio.")]
     public AudioClip[] cutsceneVoiceovers = new AudioClip[5];
     [Tooltip("Volume voiceover relatif terhadap Master Volume")]
     [Range(0f, 1.5f)] public float voiceoverVolume = 1.05f;
@@ -44,58 +44,58 @@ public sealed partial class MuseumGame
         }
     }
 
-    // 5 adegan briefing agen rahasia — tiap slot sinkron 1:1 dengan cutsceneVoiceovers[0..4]
+    // 5 adegan tur pengenalan museum — tiap slot sinkron 1:1 dengan cutsceneVoiceovers[0..4]
     static readonly CutsceneShot[] IntroShots =
     {
-        // Shot 1: Halaman depan + siluet karakter Agen menghadap gerbang museum
+        // Shot 1: Halaman depan + karakter pengunjung menghadap gerbang museum
         new CutsceneShot(
             new Vector3(-2.5f, 1.68f, -22.9f), new Vector3(2.3f, 2.35f, -15.8f),
             new Vector3(0.0f, 1.28f, -19.8f),  new Vector3(0.0f, 2.15f, -7.1f),
             6.5f, 52f, 56f, true, false,
-            "BOS AGEN  ·  SALURAN TERENKRIPSI  ·  01",
-            "Operasi Kurator · Tiga Artefak Palsu",
-            "Agen, intelijen mendeteksi sindikat telah menyusupkan tiga artefak palsu ke Museum Nusantara. Menyamarlah sebagai pengunjung dan temukan bukti ketiganya."
+            "TUR PENGENALAN  ·  MUSEUM NUSANTARA  ·  01",
+            "Selamat Datang di Museum Nusantara",
+            "Selamat datang di Museum Interaktif 3D Nusantara. Pintu museum sudah terbuka lebar—mari menjelajahi kekayaan warisan budaya Indonesia dari Sabang sampai Merauke."
         ),
-        // Shot 2: Ruang Pusaka (remang) — sorot Keris & Mandau untuk metode pemeriksaan
+        // Shot 2: Ruang Pusaka — sorot etalase Keris & Mandau untuk fitur inspeksi
         new CutsceneShot(
             new Vector3(-2.45f, 1.78f, 25.35f), new Vector3(1.75f, 1.72f, 25.55f),
             new Vector3(0.00f, 1.12f, 28.40f),  new Vector3(2.35f, 1.12f, 28.48f),
-            7.5f, 54f, 50f, false, false,
-            "BOS AGEN  ·  PROSEDUR FORENSIK  ·  02",
-            "Tiga Cara Mengenali Kepalsuan",
-            "Dekati koleksi lalu tekan E untuk memeriksa. Nyalakan Pemindai UV (F) untuk cek bahan sintetis, putar objek 360° untuk mencari keanehan fisik, dan baca keterangannya dengan jeli."
+            7.0f, 54f, 50f, false, false,
+            "KOLEKSI & INSPEKSI  ·  RUANG PUSAKA  ·  02",
+            "Amati Detail Artefak Nusantara",
+            "Dekati koleksi bertanda emas lalu tekan E atau klik kiri untuk mengamatinya dari dekat. Kamu bisa memutar objek, memperbesar detailnya, dan membaca kisah sejarahnya."
         ),
-        // Shot 3: Ruang Wastra — sorot Ulos & Songket untuk Berkas Petunjuk & Pelaporan
+        // Shot 3: Ruang Wastra — sorot Ulos & Songket untuk 8 ruang & kuis peta
         new CutsceneShot(
             new Vector3(-12.2f, 2.02f, -1.6f),  new Vector3(-13.6f, 1.92f, 3.6f),
             new Vector3(-18.2f, 1.05f, 2.0f),   new Vector3(-15.1f, 0.88f, 6.6f),
             7.0f, 55f, 52f, false, false,
-            "BOS AGEN  ·  BERKAS INTELIJEN  ·  03",
-            "Panduan Kandidat & Pelaporan",
-            "Buka Berkas Misi (Tab) kapan saja untuk membaca petunjuk kandidat dari markas. Tandai artefak yang kamu curigai palsu beserta alasannya, lalu kirim laporan saat sudah yakin."
+            "DELAPAN RUANG & KUIS  ·  RUANG WASTRA  ·  03",
+            "Delapan Ruang Tema & Kuis Peta",
+            "Jelajahi delapan ruang bertema—mulai dari Wastra, Pertunjukan, hingga Pusaka. Di beberapa koleksi unggulan, uji wawasanmu lewat kuis menebak daerah asalnya di peta Indonesia."
         ),
-        // Shot 4: Lobi — sorot langsung CCTV_Lobi_NE di dinding atas lalu sapu ke ruangan
+        // Shot 4: Aula Utama — sorot Peta Kepulauan Indonesia & galeri lukisan
         new CutsceneShot(
-            new Vector3(3.35f, 3.35f, -3.55f),  new Vector3(-2.35f, 2.25f, -5.15f),
-            new Vector3(6.85f, 4.42f, -0.55f),  new Vector3(0.00f, 1.55f, -1.60f),
-            7.5f, 48f, 58f, false, false,
-            "BOS AGEN  ·  PERINGATAN KEAMANAN  ·  04",
-            "Waspadai CCTV, Penjaga & Batas Waktu",
-            "Waktumu terbatas. Jangan berlari saat terlihat penjaga patroli, dan jangan menginspeksi satu koleksi terlalu lama karena CCTV akan memicu kecurigaan. Kecurigaan penuh berarti misi gagal."
+            new Vector3(-5.6f, 3.20f, 13.8f),   new Vector3(5.2f, 2.75f, 14.6f),
+            new Vector3(0.0f, 1.05f, 18.0f),    new Vector3(0.0f, 1.55f, 22.4f),
+            7.0f, 56f, 54f, false, false,
+            "AULA UTAMA  ·  GALERI & LUKISAN  ·  04",
+            "Aula Utama, Lukisan & Rahasia Museum",
+            "Di jantung museum ini tersimpan Peta Kepulauan Indonesia, deretan lukisan bersejarah, serta rahasia tersembunyi bagi pengunjung yang menuntaskan penjelajahan."
         ),
-        // Shot 5: Halaman depan simetris (bebas tiang lampu) + live transisi Mode Malam lalu turun ke belakang Agen
+        // Shot 5: Halaman depan simetris + live transisi Sore -> Malam lalu turun ke belakang karakter
         new CutsceneShot(
-            new Vector3(0.0f, 4.30f, -27.6f),  new Vector3(0.0f, 2.05f, -22.6f),
-            new Vector3(0.0f, 2.55f, -9.5f),   new Vector3(0.0f, 1.45f, -16.5f),
+            new Vector3(0.0f, 4.30f, -27.6f),   new Vector3(0.0f, 2.05f, -22.6f),
+            new Vector3(0.0f, 2.55f, -9.5f),    new Vector3(0.0f, 1.45f, -16.5f),
             7.5f, 58f, 54f, true, true,
-            "BOS AGEN  ·  PERANGKAT GERHANA  ·  05",
-            "Mode Malam (L) · Siap Bertugas",
-            "Jika terdesak, aktifkan Mode Malam (L) dengan daya terbatas agar sementara kebal dari penjaga dan CCTV. Gunakan WASD, Shift, E, F, Tab, dan Esc untuk menyelesaikan misimu."
+            "SUASANA & KONTROL  ·  SORE & MALAM  ·  05",
+            "Suasana Sore, Malam & Siap Menjelajah",
+            "Tekan L kapan saja untuk menikmati suasana sore maupun malam yang hangat, V untuk mengganti sudut kamera, dan Esc untuk membuka menu progres serta pengaturan. Selamat berkunjung!"
         )
     };
 
     const float CutsceneFadeDuration = 0.50f;
-    const string CutsceneControlsHint = "WASD Jalan  ·  Shift Lari  ·  E Periksa  ·  F Scan UV  ·  Tab Berkas  ·  L Malam  ·  V Kamera  ·  Esc Jeda";
+    const string CutsceneControlsHint = "WASD Jalan  ·  Shift Lari  ·  Spasi Lompat  ·  E Periksa  ·  L Sore/Malam  ·  V Kamera  ·  Esc Jeda";
 
     RectTransform cutsceneRoot, cutsceneProgressFill;
     Image cutsceneFade;
@@ -152,7 +152,7 @@ public sealed partial class MuseumGame
         topBar.anchorMax = new Vector2(1f, 1f);
         topBar.pivot = new Vector2(.5f, 1f);
         topBar.anchoredPosition = Vector2.zero;
-        var topLabel = Label(topBar, "<color=#E8C97A><b>BRIEFING AGEN</b></color>   ·   Museum Nusantara", 14, MutedPaper, TextAnchor.MiddleLeft, false);
+        var topLabel = Label(topBar, "<color=#E8C97A><b>TUR PENGENALAN</b></color>   ·   Museum Nusantara", 14, MutedPaper, TextAnchor.MiddleLeft, false);
         topLabel.rectTransform.offsetMin = new Vector2(36f, 0f);
         var controlsStrip = Label(topBar, $"<color=#A9B2C2>{CutsceneControlsHint}</color>", 12, MutedPaper, TextAnchor.MiddleCenter, false);
         controlsStrip.rectTransform.offsetMin = new Vector2(280f, 0f);
@@ -368,7 +368,7 @@ public sealed partial class MuseumGame
 
         ApplyWalkCamera(0f);
         ShowMode(Mode.Walk);
-        Notice("Briefing selesai · Masuki museum untuk memulai investigasi", 4.5f);
+        Notice("Selamat berkunjung · Jelajahi seluruh ruang dan koleksi museum", 4.5f);
     }
 
     void UpdatePostCutsceneFade(float dt)

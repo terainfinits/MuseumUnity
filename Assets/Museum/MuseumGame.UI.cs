@@ -627,7 +627,7 @@ public sealed partial class MuseumGame
             if (restartArmed) Restart();
             else { restartArmed = true; restart.GetComponentInChildren<Text>().text = "Ya, mulai ulang"; }
         });
-        MakeButton("Putar briefing",new Vector2(0,56),212,() => { ClearPanel(); StartIntroCutscene(); });
+        MakeButton("Putar intro",new Vector2(0,56),212,() => { ClearPanel(); StartIntroCutscene(); });
         MakeButton("Lanjut",new Vector2(236,56),212,ReturnToWalk);
     }
 
