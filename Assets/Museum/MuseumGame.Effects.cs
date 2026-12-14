@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class MuseumGame
 {
-    AudioSource musicSource, sfxSource;
+    AudioSource musicSource, sfxSource, voiceoverSource;
     int musicIndex;
     bool musicStarted, musicMuted, sfxMuted, fading = true;
     float volume, musicGain, distanceSinceStep;
@@ -20,8 +20,9 @@ public sealed partial class MuseumGame
     {
         musicSource = gameObject.AddComponent<AudioSource>();
         sfxSource = gameObject.AddComponent<AudioSource>();
-        musicSource.playOnAwake = sfxSource.playOnAwake = false;
-        musicSource.spatialBlend = sfxSource.spatialBlend = 0;
+        voiceoverSource = gameObject.AddComponent<AudioSource>();
+        musicSource.playOnAwake = sfxSource.playOnAwake = voiceoverSource.playOnAwake = false;
+        musicSource.spatialBlend = sfxSource.spatialBlend = voiceoverSource.spatialBlend = 0;
         musicIndex = Random.Range(0,music.Length);
         const float DefaultMasterVolume = 0.75f;
         if (PlayerPrefs.GetInt("Museum.AudioMixVer", 0) < 2)
@@ -215,17 +216,33 @@ public sealed partial class MuseumGame
         musicSource.Play();
     }
 
+    void PlayVoiceover(AudioClip clip)
+    {
+        if (!voiceoverSource || !clip || sfxMuted) return;
+        voiceoverSource.Stop();
+        voiceoverSource.clip = clip;
+        voiceoverSource.volume = Mathf.Clamp01(voiceoverVolume * MasterAudioScale());
+        voiceoverSource.Play();
+    }
+
+    void StopVoiceover()
+    {
+        if (voiceoverSource && voiceoverSource.isPlaying) voiceoverSource.Stop();
+    }
+
     void UpdateAudio(float dt)
     {
+        if (voiceoverSource && voiceoverSource.isPlaying)
+            voiceoverSource.volume = sfxMuted ? 0f : Mathf.Clamp01(voiceoverVolume * MasterAudioScale());
         if (!musicStarted) return;
         if (!musicSource.isPlaying)
         {
             musicIndex = (musicIndex+1)%music.Length;
             PlayTrack();
         }
-        var ducked = mode == Mode.EnterInspect || mode == Mode.Inspect || mode == Mode.ExitInspect ||
+        var ducked = mode == Mode.Cutscene || mode == Mode.EnterInspect || mode == Mode.Inspect || mode == Mode.ExitInspect ||
             mode == Mode.Complete || mode == Mode.Secret;
-        float target = ducked ? .3f : 1;
+        float target = mode == Mode.Cutscene ? .20f : (ducked ? .3f : 1f);
         musicGain = Mathf.MoveTowards(musicGain,target,dt*(fading?1f/3f:.7f/.6f));
         if (musicGain >= target) fading = false;
         musicSource.volume = musicMuted ? 0 : Mathf.Clamp01(volume * musicMix * musicGain);

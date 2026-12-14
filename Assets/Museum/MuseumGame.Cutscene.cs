@@ -1,87 +1,128 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed partial class MuseumGame
 {
-    [Header("Intro Cutscene")]
-    [Tooltip("Putar cutscene tur museum otomatis saat permainan dimulai")]
+    [Header("Intro Cutscene & Voiceover")]
+    [Tooltip("Putar cutscene tur pengenalan museum otomatis saat permainan dimulai")]
     public bool playIntroCutscene = true;
+    [Tooltip("Isi hingga 5 file audio voiceover narator (1 per adegan). Durasi adegan otomatis mengikuti panjang audio.")]
+    public AudioClip[] cutsceneVoiceovers = new AudioClip[5];
+    [Tooltip("Volume voiceover relatif terhadap Master Volume")]
+    [Range(0f, 1.5f)] public float voiceoverVolume = 1.05f;
+    [Tooltip("Jeda singkat (detik) setelah voiceover selesai sebelum pindah ke adegan berikutnya")]
+    [Range(0.1f, 2f)] public float voiceoverTailPause = 0.65f;
 
     readonly struct CutsceneShot
     {
         public readonly Vector3 startPos, endPos, startLook, endLook;
-        public readonly float duration;
-        public readonly string title, caption;
+        public readonly float defaultDuration;
+        public readonly float startFov, endFov;
+        public readonly bool showAvatar, triggerNightPreview;
+        public readonly string tag, title, caption;
 
-        public CutsceneShot(Vector3 startPos, Vector3 endPos, Vector3 startLook, Vector3 endLook, float duration, string title, string caption)
+        public CutsceneShot(
+            Vector3 startPos, Vector3 endPos,
+            Vector3 startLook, Vector3 endLook,
+            float defaultDuration, float startFov, float endFov,
+            bool showAvatar, bool triggerNightPreview,
+            string tag, string title, string caption)
         {
             this.startPos = startPos;
             this.endPos = endPos;
             this.startLook = startLook;
             this.endLook = endLook;
-            this.duration = duration;
+            this.defaultDuration = defaultDuration;
+            this.startFov = startFov;
+            this.endFov = endFov;
+            this.showAvatar = showAvatar;
+            this.triggerNightPreview = triggerNightPreview;
+            this.tag = tag;
             this.title = title;
             this.caption = caption;
         }
     }
 
+    // 5 adegan tur pengenalan museum — tiap slot sinkron 1:1 dengan cutsceneVoiceovers[0..4]
     static readonly CutsceneShot[] IntroShots =
     {
+        // Shot 1: Halaman depan + karakter pengunjung menghadap gerbang museum
         new CutsceneShot(
-            new Vector3(-8.5f, 4.2f, -28.0f), new Vector3(2.5f, 2.5f, -16.5f),
-            new Vector3(0.0f, 2.0f, -7.0f),   new Vector3(0.0f, 2.0f, -7.0f),
-            6.0f,
-            "Selamat Datang di Museum Interaktif 3D",
-            "Pintu museum sudah terbuka lebar. Gunakan WASD untuk berjalan, tahan Shift berlari, Spasi melompat, dan gerakkan mouse untuk menoleh."
+            new Vector3(-2.5f, 1.68f, -22.9f), new Vector3(2.3f, 2.35f, -15.8f),
+            new Vector3(0.0f, 1.28f, -19.8f),  new Vector3(0.0f, 2.15f, -7.1f),
+            6.5f, 52f, 56f, true, false,
+            "TUR PENGENALAN  ·  MUSEUM NUSANTARA  ·  01",
+            "Selamat Datang di Museum Nusantara",
+            "Selamat datang di Museum Interaktif 3D Nusantara. Pintu museum sudah terbuka lebar—mari menjelajahi kekayaan warisan budaya Indonesia dari Sabang sampai Merauke."
         ),
+        // Shot 2: Ruang Pusaka — sorot etalase Keris & Mandau untuk fitur inspeksi
         new CutsceneShot(
-            new Vector3(-4.2f, 2.3f, -5.8f),  new Vector3(3.8f, 2.1f, -5.2f),
-            new Vector3(0.0f, 1.5f, -2.6f),   new Vector3(0.0f, 1.5f, -2.6f),
-            6.0f,
-            "Periksa Koleksi Budaya Nusantara",
-            "Arahkan titik tengah layar ke koleksi bertanda berlian hingga bercahaya. Tekan E atau klik kiri, lalu amati 3 detik sampai koleksinya tercatat."
+            new Vector3(-2.45f, 1.78f, 25.35f), new Vector3(1.75f, 1.72f, 25.55f),
+            new Vector3(0.00f, 1.12f, 28.40f),  new Vector3(2.35f, 1.12f, 28.48f),
+            7.0f, 54f, 50f, false, false,
+            "KOLEKSI & INSPEKSI  ·  RUANG PUSAKA  ·  02",
+            "Amati Detail Artefak Nusantara",
+            "Dekati koleksi bertanda emas lalu tekan E atau klik kiri untuk mengamatinya dari dekat. Kamu bisa memutar objek, memperbesar detailnya, dan membaca kisah sejarahnya."
         ),
+        // Shot 3: Ruang Wastra — sorot Ulos & Songket untuk 8 ruang & kuis peta
         new CutsceneShot(
-            new Vector3(-11.8f, 2.1f, -2.2f), new Vector3(-13.8f, 2.0f, 4.2f),
-            new Vector3(-16.8f, 1.1f, 2.2f),  new Vector3(-15.5f, 1.0f, 6.0f),
-            6.0f,
-            "Jelajahi 8 Ruang & Kuis Tebak Asal",
-            "Temukan delapan ruangan bertema Nusantara. Beberapa koleksi memiliki kuis menebak daerah asalnya di peta Indonesia sambil mengamati bendanya."
+            new Vector3(-12.2f, 2.02f, -1.6f),  new Vector3(-13.6f, 1.92f, 3.6f),
+            new Vector3(-18.2f, 1.05f, 2.0f),   new Vector3(-15.1f, 0.88f, 6.6f),
+            7.0f, 55f, 52f, false, false,
+            "DELAPAN RUANG & KUIS  ·  RUANG WASTRA  ·  03",
+            "Delapan Ruang Tema & Kuis Peta",
+            "Jelajahi delapan ruang bertema—mulai dari Wastra, Pertunjukan, hingga Pusaka. Di beberapa koleksi unggulan, uji wawasanmu lewat kuis menebak daerah asalnya di peta Indonesia."
         ),
+        // Shot 4: Aula Utama — sorot Peta Kepulauan Indonesia & galeri lukisan
         new CutsceneShot(
-            new Vector3(4.6f, 2.8f, 2.2f),    new Vector3(0.8f, 2.3f, 10.2f),
-            new Vector3(-3.8f, 0.7f, 6.2f),   new Vector3(-4.5f, 0.7f, 7.6f),
-            6.0f,
-            "Kamera, Suasana Sore / Malam & Interaksi",
-            "Tekan V untuk mengganti kamera Orang Pertama/Ketiga, L untuk mengubah suasana Sore dan Malam, serta E di dekat lampu taman untuk sakelar lampu."
+            new Vector3(-5.6f, 3.20f, 13.8f),   new Vector3(5.2f, 2.75f, 14.6f),
+            new Vector3(0.0f, 1.05f, 18.0f),    new Vector3(0.0f, 1.55f, 22.4f),
+            7.0f, 56f, 54f, false, false,
+            "AULA UTAMA  ·  GALERI & LUKISAN  ·  04",
+            "Aula Utama, Lukisan & Rahasia Museum",
+            "Di jantung museum ini tersimpan Peta Kepulauan Indonesia, deretan lukisan bersejarah, serta rahasia tersembunyi bagi pengunjung yang menuntaskan penjelajahan."
         ),
+        // Shot 5: Halaman depan simetris + live transisi Sore -> Malam lalu turun ke belakang karakter
         new CutsceneShot(
-            new Vector3(-6.0f, 3.3f, 14.2f),  new Vector3(5.5f, 2.8f, 15.0f),
-            new Vector3(0.0f, 1.0f, 18.2f),   new Vector3(0.0f, 1.5f, 23.0f),
-            6.0f,
-            "Aula Utama, Ruang Pusaka & Menu (Esc)",
-            "Temukan artefak unggulan di Aula dan Ruang Pusaka di bagian terdalam. Tekan Esc kapan saja untuk membuka menu progres, audio, dan kontrol."
+            new Vector3(0.0f, 4.30f, -27.6f),   new Vector3(0.0f, 2.05f, -22.6f),
+            new Vector3(0.0f, 2.55f, -9.5f),    new Vector3(0.0f, 1.45f, -16.5f),
+            7.5f, 58f, 54f, true, true,
+            "SUASANA & KONTROL  ·  SORE & MALAM  ·  05",
+            "Suasana Sore, Malam & Siap Menjelajah",
+            "Tekan L kapan saja untuk menikmati suasana sore maupun malam yang hangat, V untuk mengganti sudut kamera, dan Esc untuk membuka menu progres serta pengaturan. Selamat berkunjung!"
         )
     };
 
-    const float CutsceneFadeDuration = 0.55f;
+    const float CutsceneFadeDuration = 0.50f;
+    const string CutsceneControlsHint = "WASD Jalan  ·  Shift Lari  ·  Spasi Lompat  ·  E Periksa  ·  L Sore/Malam  ·  V Kamera  ·  Esc Jeda";
 
     RectTransform cutsceneRoot, cutsceneProgressFill;
     Image cutsceneFade;
-    Text cutsceneTitle, cutsceneBody, cutsceneCounter;
+    Text cutsceneTag, cutsceneTitle, cutsceneBody, cutsceneCounter;
     int cutsceneIndex;
     float cutsceneTime;
+    float cutsceneShotDuration;
     float cutscenePostFade = -1f;
+    float cutsceneSavedFov = 62f;
+    bool cutsceneStartedAtNight;
+    bool cutsceneNightPreviewTriggered;
+    MuseumLightingModes cutsceneLighting;
 
     void StartIntroCutscene()
     {
         cutsceneIndex = 0;
         cutsceneTime = 0f;
         cutscenePostFade = -1f;
+        cutsceneNightPreviewTriggered = false;
+        cutsceneSavedFov = eyes ? eyes.fieldOfView : 62f;
+        cutsceneLighting = FindAnyObjectByType<MuseumLightingModes>();
+        cutsceneStartedAtNight = cutsceneLighting && cutsceneLighting.IsNight;
+
         ShowMode(Mode.Cutscene);
         StartMusic();
         BuildCutsceneUI();
-        ApplyCutsceneShot(0, 0f);
+        BeginCutsceneShot(0);
     }
 
     void BuildCutsceneUI()
@@ -105,19 +146,22 @@ public sealed partial class MuseumGame
         cutsceneFade.color = new Color(0f, 0f, 0f, 1f);
         cutsceneFade.raycastTarget = false;
 
-        // Top cinematic letterbox bar
-        var topBar = Box(cutsceneRoot, "LetterboxAtas", new Vector2(.5f, 1f), new Vector2(0f, 56f), Vector2.zero, new Color32(10, 12, 18, 228), false, false);
+        // Top cinematic letterbox bar with operation header + compact controls strip
+        var topBar = Box(cutsceneRoot, "LetterboxAtas", new Vector2(.5f, 1f), new Vector2(0f, 58f), Vector2.zero, new Color32(10, 12, 18, 232), false, false);
         topBar.anchorMin = new Vector2(0f, 1f);
         topBar.anchorMax = new Vector2(1f, 1f);
         topBar.pivot = new Vector2(.5f, 1f);
         topBar.anchoredPosition = Vector2.zero;
-        var topLabel = Label(topBar, "<color=#E8C97A>TUR PENGENALAN</color>   ·   Museum Interaktif 3D Nusantara", 14, MutedPaper, TextAnchor.MiddleLeft, false);
+        var topLabel = Label(topBar, "<color=#E8C97A><b>TUR PENGENALAN</b></color>   ·   Museum Nusantara", 14, MutedPaper, TextAnchor.MiddleLeft, false);
         topLabel.rectTransform.offsetMin = new Vector2(36f, 0f);
+        var controlsStrip = Label(topBar, $"<color=#A9B2C2>{CutsceneControlsHint}</color>", 12, MutedPaper, TextAnchor.MiddleCenter, false);
+        controlsStrip.rectTransform.offsetMin = new Vector2(280f, 0f);
+        controlsStrip.rectTransform.offsetMax = new Vector2(-110f, 0f);
         cutsceneCounter = Label(topBar, $"1 / {IntroShots.Length}", 14, Gold, TextAnchor.MiddleRight, false);
         cutsceneCounter.rectTransform.offsetMax = new Vector2(-36f, 0f);
 
         // Bottom cinematic caption bar
-        var botBar = Box(cutsceneRoot, "LetterboxBawah", new Vector2(.5f, 0f), new Vector2(0f, 156f), Vector2.zero, new Color32(12, 15, 22, 238), true, false);
+        var botBar = Box(cutsceneRoot, "LetterboxBawah", new Vector2(.5f, 0f), new Vector2(0f, 174f), Vector2.zero, new Color32(11, 14, 21, 240), true, false);
         botBar.anchorMin = new Vector2(0f, 0f);
         botBar.anchorMax = new Vector2(1f, 0f);
         botBar.pivot = new Vector2(.5f, 0f);
@@ -129,7 +173,7 @@ public sealed partial class MuseumGame
         divider.anchorMax = new Vector2(1f, 1f);
         divider.pivot = new Vector2(.5f, 1f);
 
-        // Auto progress bar right below divider
+        // Overall progress bar right below divider
         var progressTrack = Box(botBar, "ProgresLatar", new Vector2(.5f, 1f), new Vector2(0f, 3f), new Vector2(0f, -1.5f), new Color32(45, 50, 62, 180), false, false);
         progressTrack.anchorMin = new Vector2(0f, 1f);
         progressTrack.anchorMax = new Vector2(1f, 1f);
@@ -140,49 +184,96 @@ public sealed partial class MuseumGame
         cutsceneProgressFill.offsetMin = Vector2.zero;
         cutsceneProgressFill.offsetMax = Vector2.zero;
 
-        // Title & tutorial text block (left/center, leaving room for Skip button on right)
+        // Speaker tag, title & subtitle block (leaving room for Next & Skip buttons on right)
         var textBox = Rect(botBar, "Narasi", new Vector2(0f, .5f), Vector2.zero, Vector2.zero);
         textBox.anchorMin = new Vector2(0f, 0f);
         textBox.anchorMax = new Vector2(1f, 1f);
-        textBox.offsetMin = new Vector2(44f, 16f);
-        textBox.offsetMax = new Vector2(-240f, -16f);
+        textBox.offsetMin = new Vector2(44f, 14f);
+        textBox.offsetMax = new Vector2(-240f, -14f);
 
-        var titleRect = Rect(textBox, "JudulAdegan", new Vector2(.5f, 1f), new Vector2(0f, 38f), Vector2.zero);
+        var tagRect = Rect(textBox, "TagPembicara", new Vector2(.5f, 1f), new Vector2(0f, 20f), Vector2.zero);
+        tagRect.anchorMin = new Vector2(0f, 1f);
+        tagRect.anchorMax = new Vector2(1f, 1f);
+        tagRect.pivot = new Vector2(.5f, 1f);
+        cutsceneTag = Label(tagRect, "", 11, MutedPaper, TextAnchor.MiddleLeft, false);
+        cutsceneTag.rectTransform.offsetMin = Vector2.zero;
+        cutsceneTag.rectTransform.offsetMax = Vector2.zero;
+
+        var titleRect = Rect(textBox, "JudulAdegan", new Vector2(.5f, 1f), new Vector2(0f, 36f), new Vector2(0f, -20f));
         titleRect.anchorMin = new Vector2(0f, 1f);
         titleRect.anchorMax = new Vector2(1f, 1f);
         titleRect.pivot = new Vector2(.5f, 1f);
-        cutsceneTitle = Label(titleRect, "", 23, Gold, TextAnchor.MiddleLeft, true);
+        cutsceneTitle = Label(titleRect, "", 22, Gold, TextAnchor.MiddleLeft, true);
         cutsceneTitle.rectTransform.offsetMin = Vector2.zero;
         cutsceneTitle.rectTransform.offsetMax = Vector2.zero;
 
-        var bodyRect = Rect(textBox, "IsiTutorial", new Vector2(.5f, 0f), Vector2.zero, Vector2.zero);
+        var bodyRect = Rect(textBox, "IsiNarasi", new Vector2(.5f, 0f), Vector2.zero, Vector2.zero);
         bodyRect.anchorMin = new Vector2(0f, 0f);
         bodyRect.anchorMax = new Vector2(1f, 1f);
         bodyRect.offsetMin = new Vector2(0f, 0f);
-        bodyRect.offsetMax = new Vector2(0f, -42f);
-        cutsceneBody = Label(bodyRect, "", 17, Paper, TextAnchor.UpperLeft, false);
+        bodyRect.offsetMax = new Vector2(0f, -60f);
+        cutsceneBody = Label(bodyRect, "", 16, Paper, TextAnchor.UpperLeft, false);
         cutsceneBody.lineSpacing = 1.28f;
         cutsceneBody.rectTransform.offsetMin = Vector2.zero;
         cutsceneBody.rectTransform.offsetMax = Vector2.zero;
 
-        // Skip button pinned on bottom-right
+        // Next & Skip buttons stacked neatly on bottom-right
+        var nextBtn = MakeButton("Lanjut · →", Vector2.zero, 174f, NextCutsceneShot, botBar);
+        var nextRect = nextBtn.GetComponent<RectTransform>();
+        nextRect.anchorMin = nextRect.anchorMax = new Vector2(1f, 0.5f);
+        nextRect.pivot = new Vector2(0.5f, 0.5f);
+        nextRect.anchoredPosition = new Vector2(-124f, 25f);
+
         var skipBtn = MakeButton("Lewati · Esc", Vector2.zero, 174f, SkipIntroCutscene, botBar);
         var skipRect = skipBtn.GetComponent<RectTransform>();
         skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 0.5f);
         skipRect.pivot = new Vector2(0.5f, 0.5f);
-        skipRect.anchoredPosition = new Vector2(-124f, 0f);
+        skipRect.anchoredPosition = new Vector2(-124f, -25f);
+    }
+
+    void BeginCutsceneShot(int index)
+    {
+        cutsceneIndex = index;
+        cutsceneTime = 0f;
+        cutsceneNightPreviewTriggered = false;
+
+        var shot = IntroShots[index];
+        cutsceneShotDuration = shot.defaultDuration;
+
+        if (avatar) avatar.SetVisible(shot.showAvatar);
+
+        // Play voiceover clip for this shot if provided in Inspector
+        StopVoiceover();
+        if (cutsceneVoiceovers != null && index < cutsceneVoiceovers.Length && cutsceneVoiceovers[index])
+        {
+            var clip = cutsceneVoiceovers[index];
+            cutsceneShotDuration = Mathf.Max(2.5f, clip.length + voiceoverTailPause);
+            PlayVoiceover(clip);
+        }
+
+        ApplyCutsceneShot(index, 0f);
     }
 
     void ApplyCutsceneShot(int index, float timeInShot)
     {
         var shot = IntroShots[index];
-        float u = Mathf.Clamp01(timeInShot / Mathf.Max(0.01f, shot.duration));
-        float ease = Mathf.Lerp(u, Mathf.SmoothStep(0f, 1f, u), 0.4f);
+        float duration = Mathf.Max(0.1f, cutsceneShotDuration);
+        float u = Mathf.Clamp01(timeInShot / duration);
+        float ease = Mathf.Lerp(u, Mathf.SmoothStep(0f, 1f, u), 0.55f);
 
         Vector3 pos = Vector3.Lerp(shot.startPos, shot.endPos, ease);
         Vector3 look = Vector3.Lerp(shot.startLook, shot.endLook, ease);
         transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
+        if (eyes) eyes.fieldOfView = Mathf.Lerp(shot.startFov, shot.endFov, ease);
 
+        // Live "Perangkat Gerhana" night mode showcase during Shot 5
+        if (shot.triggerNightPreview && !cutsceneNightPreviewTriggered && timeInShot >= 0.85f && cutsceneLighting)
+        {
+            cutsceneNightPreviewTriggered = true;
+            cutsceneLighting.SetNight(true);
+        }
+
+        if (cutsceneTag) cutsceneTag.text = shot.tag;
         if (cutsceneTitle) cutsceneTitle.text = shot.title;
         if (cutsceneBody) cutsceneBody.text = shot.caption;
         if (cutsceneCounter) cutsceneCounter.text = $"{index + 1} / {IntroShots.Length}";
@@ -196,7 +287,7 @@ public sealed partial class MuseumGame
         if (cutsceneFade)
         {
             float fadeIn = 1f - Mathf.Clamp01(timeInShot / CutsceneFadeDuration);
-            float fadeOut = Mathf.Clamp01((timeInShot - (shot.duration - CutsceneFadeDuration)) / CutsceneFadeDuration);
+            float fadeOut = Mathf.Clamp01((timeInShot - (duration - CutsceneFadeDuration)) / CutsceneFadeDuration);
             float alpha = Mathf.Max(fadeIn, fadeOut);
             cutsceneFade.color = new Color(0f, 0f, 0f, alpha);
         }
@@ -204,19 +295,44 @@ public sealed partial class MuseumGame
 
     void UpdateCutscene(float dt)
     {
-        cutsceneTime += dt;
-        var shot = IntroShots[cutsceneIndex];
-        if (cutsceneTime >= shot.duration)
+        var keyboard = Keyboard.current;
+        if (keyboard != null)
         {
-            cutsceneIndex++;
-            cutsceneTime = 0f;
-            if (cutsceneIndex >= IntroShots.Length)
+            if (keyboard.spaceKey.wasPressedThisFrame)
+            {
+                SkipIntroCutscene();
+                return;
+            }
+            if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)
+            {
+                NextCutsceneShot();
+                return;
+            }
+        }
+
+        cutsceneTime += dt;
+        if (cutsceneTime >= cutsceneShotDuration)
+        {
+            if (cutsceneIndex + 1 >= IntroShots.Length)
             {
                 EndIntroCutscene();
                 return;
             }
+            BeginCutsceneShot(cutsceneIndex + 1);
+            return;
         }
         ApplyCutsceneShot(cutsceneIndex, cutsceneTime);
+    }
+
+    void NextCutsceneShot()
+    {
+        if (mode != Mode.Cutscene) return;
+        if (cutsceneIndex + 1 >= IntroShots.Length)
+        {
+            EndIntroCutscene();
+            return;
+        }
+        BeginCutsceneShot(cutsceneIndex + 1);
     }
 
     void SkipIntroCutscene()
@@ -227,6 +343,12 @@ public sealed partial class MuseumGame
 
     void EndIntroCutscene()
     {
+        StopVoiceover();
+
+        if (eyes) eyes.fieldOfView = cutsceneSavedFov;
+        if (cutsceneLighting && cutsceneNightPreviewTriggered)
+            cutsceneLighting.SetNight(cutsceneStartedAtNight);
+
         if (cutsceneRoot)
         {
             // Keep only the full-screen fade image briefly so transition back to spawn is smooth
@@ -241,12 +363,12 @@ public sealed partial class MuseumGame
             Destroy(cutsceneRoot.gameObject);
             cutsceneRoot = null;
         }
-        cutsceneTitle = cutsceneBody = cutsceneCounter = null;
+        cutsceneTag = cutsceneTitle = cutsceneBody = cutsceneCounter = null;
         cutsceneProgressFill = null;
 
         ApplyWalkCamera(0f);
         ShowMode(Mode.Walk);
-        Notice("Quest: Masuki museum", 4f);
+        Notice("Selamat berkunjung · Jelajahi seluruh ruang dan koleksi museum", 4.5f);
     }
 
     void UpdatePostCutsceneFade(float dt)

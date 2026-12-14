@@ -110,7 +110,7 @@ public sealed partial class MuseumGame : MonoBehaviour
         LoadControlSettings();
         BuildUI();
         var lighting = FindAnyObjectByType<MuseumLightingModes>();
-        if (lighting) lighting.Changed += night => Notice(night ? "Suasana malam" : "Suasana sore", 2f);
+        if (lighting) lighting.Changed += night => { if (mode != Mode.Cutscene) Notice(night ? "Suasana malam" : "Suasana sore", 2f); };
         SetupAudioAndEffects();
         avatar = FindAnyObjectByType<MuseumAvatar>();
         if (avatar) avatar.Initialize(player, yaw);

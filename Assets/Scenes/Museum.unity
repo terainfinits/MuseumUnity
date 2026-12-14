@@ -203930,6 +203930,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2e5c7f8e270ffe4f89638afa7013808, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MuseumGame
+  playIntroCutscene: 1
+  cutsceneVoiceovers:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  voiceoverVolume: 1.05
+  voiceoverTailPause: 0.65
   manifest: {fileID: 4900000, guid: 129890be071dde04793cf266363519dd, type: 3}
   world: {fileID: 1353087162}
   quizMap: {fileID: 2800000, guid: 8572cc689b64cbe43a5a97e9e973f8f6, type: 3}

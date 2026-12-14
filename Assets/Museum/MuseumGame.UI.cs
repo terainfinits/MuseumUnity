@@ -621,13 +621,14 @@ public sealed partial class MuseumGame
             PlayerPrefs.SetInt("Museum.HeadBob",headBobEnabled?1:0);
         });
 
-        var restart = MakeButton("Mulai ulang",new Vector2(-137,56),230,null);
+        var restart = MakeButton("Mulai ulang",new Vector2(-236,56),212,null);
         restart.onClick.AddListener(() =>
         {
             if (restartArmed) Restart();
             else { restartArmed = true; restart.GetComponentInChildren<Text>().text = "Ya, mulai ulang"; }
         });
-        MakeButton("Lanjut",new Vector2(137,56),230,ReturnToWalk);
+        MakeButton("Putar intro",new Vector2(0,56),212,() => { ClearPanel(); StartIntroCutscene(); });
+        MakeButton("Lanjut",new Vector2(236,56),212,ReturnToWalk);
     }
 
     void Complete()
